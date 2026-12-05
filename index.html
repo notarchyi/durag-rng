@@ -559,6 +559,7 @@
       to { transform: translateY(105vh) rotate(360deg); }
     }
   </style>
+ const SUPABASE_URL = "https://pgfoswrhvpucpvxacztc.supabase.co";
 </head>
 <body>
 
@@ -572,6 +573,9 @@
       <div class="stat-pill">Luck: <span id="stat-luck">1.00x</span></div>
       <div class="stat-pill">Speed: <span id="stat-speed">1.0x</span></div>
       <div class="stat-pill">Discovered: <span id="stat-discovered">0/0</span></div>
+      <button class="stat-pill" id="account-btn" onclick="openAccountModal()" style="cursor:pointer;border-color:#3b82f6;color:#93c5fd;">
+  👤 Guest (Sign In / Save)
+</button>
     </div>
   </header>
   <div class="xmas-bar">
@@ -721,6 +725,24 @@
       </div>
     </div>
   </div>
+<!-- Player Account Modal -->
+<div id="account-modal" onclick="if(event.target===this)this.style.display='none'"
+     style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:1006;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#141824;border:2px solid #3b82f6;border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;">
+    <h3 style="color:#93c5fd;margin-bottom:8px;">👤 PLAYER ACCOUNT</h3>
+    <p id="acc-status-text" style="font-size:0.82rem;color:#94a3b8;margin-bottom:14px;">Sign up or log in to sync your durags across devices!</p>
+    <input type="text" id="acc-user" placeholder="Username"
+           style="width:100%;background:#10141f;border:1px solid #334155;color:#fff;padding:10px;border-radius:10px;margin-bottom:8px;" />
+    <input type="password" id="acc-pass" placeholder="Password"
+           style="width:100%;background:#10141f;border:1px solid #334155;color:#fff;padding:10px;border-radius:10px;margin-bottom:12px;" />
+    <div style="display:flex;gap:8px;">
+      <button class="btn-spin" style="flex:1;padding:10px;" onclick="authAccount('login')">Log In</button>
+      <button class="btn-buy" style="flex:1;padding:10px;" onclick="authAccount('signup')">Create Account</button>
+    </div>
+    <button id="acc-logout-btn" style="display:none;width:100%;margin-top:10px;background:#7f1d1d;color:#fca5a5;padding:8px;" onclick="logoutAccount()">Log Out</button>
+    <button style="margin-top:10px;background:none;color:#94a3b8;font-size:0.85rem;" onclick="document.getElementById('account-modal').style.display='none'">Close</button>
+  </div>
+</div>
 
   <div class="toast" id="toast">Copied Flex Card to clipboard!</div>
 
@@ -1625,6 +1647,96 @@
       } catch (e) {
         showToast("❌ Corrupted Gift Code!");
       }
+    }
+    // =========================================================================
+    // ☁️ CLOUD ACCOUNTS (SUPABASE)
+    // =========================================================================
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_yIIeibaNJzo2nN9P5wd8Iw_CtcSSuuA";
+    const db = (SUPABASE_URL.startsWith("http") && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let currentUsername = localStorage.getItem("durag_rng_user") || null;
+
+    function openAccountModal() {
+      document.getElementById("acc-status-text").textContent = currentUsername
+        ? `Logged in as: ${currentUsername} (Cloud Sync Active)`
+        : "Create a free account or log into a giveaway account!";
+      document.getElementById("acc-logout-btn").style.display = currentUsername ? "block" : "none";
+      document.getElementById("account-modal").style.display = "flex";
+    }
+
+    async function authAccount(mode) {
+      if (!db) { showToast("⚠️ Supabase failed to load!"); return; }
+      const username = document.getElementById("acc-user").value.trim().toLowerCase();
+      const password = document.getElementById("acc-pass").value.trim();
+      if (username.length < 3 || password.length < 3) {
+        showToast("❌ Username & password must be 3+ characters!");
+        return;
+      }
+
+      if (mode === "signup") {
+        const { data: existing } = await db.from("player_accounts").select("username").eq("username", username).maybeSingle();
+        if (existing) { showToast("❌ Username already taken!"); return; }
+
+        const { error } = await db.from("player_accounts").insert([{ username, password, save_data: state }]);
+        if (error) { showToast("❌ Error creating account!"); return; }
+
+        currentUsername = username;
+        localStorage.setItem("durag_rng_user", username);
+        document.getElementById("account-modal").style.display = "none";
+        updateAccountBadge();
+        showToast(`✅ Account "${username}" created & synced!`);
+      } else {
+        const { data } = await db.from("player_accounts").select("*").eq("username", username).eq("password", password).maybeSingle();
+        if (!data) { showToast("❌ Wrong username or password!"); return; }
+
+        currentUsername = username;
+        localStorage.setItem("durag_rng_user", username);
+        state = { ...state, ...data.save_data };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+
+        const eq = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
+        displayDurag(eq);
+        updateUI();
+        updateAccountBadge();
+        document.getElementById("account-modal").style.display = "none";
+        showToast(`🔥 Welcome back, ${username}!`);
+      }
+    }
+
+    function logoutAccount() {
+      currentUsername = null;
+      localStorage.removeItem("durag_rng_user");
+      updateAccountBadge();
+      document.getElementById("account-modal").style.display = "none";
+      showToast("Logged out (playing as Guest)");
+    }
+
+    function updateAccountBadge() {
+      const btn = document.getElementById("account-btn");
+      if (btn) btn.textContent = currentUsername ? `👤 ${currentUsername}` : "👤 Guest (Sign In)";
+    }
+
+    const _localSaveGame = saveGame;
+    saveGame = async function() {
+      _localSaveGame();
+      if (db && currentUsername) {
+        await db.from("player_accounts").update({ save_data: state, updated_at: new Date().toISOString() }).eq("username", currentUsername);
+      }
+    };
+
+    if (db && currentUsername) {
+      db.from("player_accounts").select("save_data").eq("username", currentUsername).maybeSingle().then(({ data }) => {
+        if (data && data.save_data) {
+          state = { ...state, ...data.save_data };
+          const eq = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
+          displayDurag(eq);
+          updateUI();
+        }
+        updateAccountBadge();
+      });
     }
 
   </script>
