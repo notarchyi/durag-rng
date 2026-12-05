@@ -655,8 +655,21 @@
     <h1>🔥 MYTHIC PULL! 🔥</h1>
     <p style="font-size:1.25rem;margin-bottom:20px;">You unlocked the ultra-rare <strong>MYTHIC ORANGE DURAG</strong>!</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-      <button class="btn-flex" style="width:auto;padding:12px 22px;" onclick="copyFlexCard()">📋 Copy Flex Card</button>
+     <button class="btn-flex" style="width:auto;padding:12px 24px;" onclick="event.stopPropagation(); openFlexCard();">📸 Open Mythic Flex Card</button>
       <button class="btn-spin" style="flex:none;padding:12px 28px;" onclick="document.getElementById('mythic-flash').classList.remove('show')">CLAIM & FLEX</button>
+    </div>
+  </div>
+  <!-- Visual Flex Card Modal -->
+  <div id="flex-modal" onclick="if(event.target===this)this.style.display='none'"
+       style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1001;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#141824;border:2px solid #fbbf24;border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;box-shadow:0 0 35px rgba(251,191,36,0.35);">
+      <h3 style="color:#fde047;margin-bottom:12px;letter-spacing:1px;">📸 YOUR COLLECTIBLE FLEX CARD</h3>
+      <canvas id="flex-canvas" width="600" height="800" style="width:100%;border-radius:14px;border:1px solid #334155;margin-bottom:14px;"></canvas>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-spin" style="flex:1;padding:11px;font-size:0.95rem;" onclick="downloadFlexCard()">⬇️ Save Image</button>
+        <button class="btn-auto" style="flex:1;padding:11px;font-size:0.95rem;" onclick="copyFlexText()">📋 Copy Text</button>
+      </div>
+      <button style="margin-top:10px;background:none;color:#94a3b8;font-size:0.85rem;padding:4px;" onclick="document.getElementById('flex-modal').style.display='none'">Close</button>
     </div>
   </div>
 
@@ -1164,39 +1177,112 @@
     // =========================================================================
     // 📋 FLEX CARD SHARE SYSTEM
     // =========================================================================
-    function copyFlexCard() {
+       function openFlexCard() {
+      const modal = document.getElementById("flex-modal");
+      const canvas = document.getElementById("flex-canvas");
+      const ctx = canvas.getContext("2d");
+
       const equipped = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
       const discovered = GAME_CONFIG.durags.filter(d => (state.inventory[d.id] || 0) > 0).length;
-      const gameUrl = window.location.href;
+      const rarityColor = RARITY_COLORS[equipped.rarity] || "#3b82f6";
 
+      // Card Background Gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 600, 800);
+      bgGrad.addColorStop(0, "#1e1b2e");
+      bgGrad.addColorStop(0.5, "#0f172a");
+      bgGrad.addColorStop(1, "#090d16");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 600, 800);
+
+      // Rarity Glow Border
+      ctx.strokeStyle = equipped.isMythic ? "#ff6600" : rarityColor;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(18, 18, 564, 764);
+
+      // Header Banner
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 34px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("DURAG RNG • OFFICIAL PULL", 300, 78);
+
+      // Rarity Pill
+      ctx.fillStyle = rarityColor;
+      ctx.beginPath();
+      ctx.roundRect(160, 102, 280, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = equipped.rarity === "Legendary" ? "#000000" : "#ffffff";
+      ctx.font = "800 20px system-ui, sans-serif";
+      ctx.fillText(`${equipped.rarity.toUpperCase()} • ${equipped.fabric.toUpperCase()}`, 300, 130);
+
+      // Render Current Character + Durag SVG onto Canvas
+      const svgEl = document.querySelector("#durag-viewport svg");
+      const svgData = new XMLSerializer().serializeToString(svgEl);
+      const img = new Image();
+      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = function () {
+        // Spotlight behind character
+        const rad = ctx.createRadialGradient(300, 340, 20, 300, 340, 190);
+        rad.addColorStop(0, equipped.color + "aa");
+        rad.addColorStop(1, "transparent");
+        ctx.fillStyle = rad;
+        ctx.fillRect(80, 150, 440, 380);
+
+        ctx.drawImage(img, 140, 175, 320, 320);
+        URL.revokeObjectURL(url);
+
+        // Durag Name
+        ctx.fillStyle = equipped.isMythic ? "#ff8800" : "#ffffff";
+        ctx.font = "900 44px system-ui, sans-serif";
+        ctx.fillText(equipped.name, 300, 545);
+
+        // Stats Box
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.beginPath();
+        ctx.roundRect(45, 575, 510, 130, 16);
+        ctx.fill();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "700 22px system-ui, sans-serif";
+        ctx.fillText(`Total Spins: ${state.spins.toLocaleString()}   |   Luck: ${getLuckMultiplier().toFixed(2)}x`, 300, 622);
+        ctx.fillText(`Collection: ${discovered}/${GAME_CONFIG.durags.length}   |   Value: $${equipped.sellValue.toLocaleString()}`, 300, 668);
+
+        // Footer Link
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 18px system-ui, sans-serif";
+        ctx.fillText("Play free at notarchyi.github.io/durag-rng", 300, 748);
+
+        modal.style.display = "flex";
+      };
+      img.src = url;
+    }
+
+    function downloadFlexCard() {
+      const canvas = document.getElementById("flex-canvas");
+      const link = document.createElement("a");
+      link.download = `durag-rng-${state.equippedId}-flex.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("📸 Flex Card image downloaded!");
+    }
+
+    function copyFlexText() {
+      const equipped = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
+      const discovered = GAME_CONFIG.durags.filter(d => (state.inventory[d.id] || 0) > 0).length;
       const flexText = [
-        `🔥 DURAG RNG FLEX CARD 🔥`,
-        `👑 Equipped: ${equipped.name} [${equipped.rarity}]`,
-        `🎲 Odds: ${lastPullOddsText}`,
-        `🔄 Total Spins: ${state.spins.toLocaleString()} | 🎒 Discovered: ${discovered}/${GAME_CONFIG.durags.length}`,
-        `Play here: ${gameUrl}`
+        `🔥 DURAG RNG (${GAME_CONFIG.version}) FLEX 🔥`,
+        `🧢 Equipped: ${equipped.name} [${equipped.rarity} • ${equipped.fabric}]`,
+        `🎲 Total Spins: ${state.spins.toLocaleString()} | Luck: ${getLuckMultiplier().toFixed(2)}x`,
+        `📚 Collection: ${discovered}/${GAME_CONFIG.durags.length} Unlocked`,
+        `👉 Play here: ${window.location.href}`
       ].join("\n");
 
       navigator.clipboard.writeText(flexText).then(() => {
-        showToast("📋 Flex Card copied! Paste it in Discord or chat.");
-      }).catch(() => {
-        showToast("Could not copy automatically — check browser permissions.");
+        showToast("📋 Flex text copied to clipboard!");
       });
     }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
-    }
-
-    function switchTab(tabName) {
-      document.getElementById("tab-inv").classList.toggle("active", tabName === "inv");
-      document.getElementById("tab-shop").classList.toggle("active", tabName === "shop");
-      document.getElementById("tab-btn-inv").classList.toggle("active", tabName === "inv");
-      document.getElementById("tab-btn-shop").classList.toggle("active", tabName === "shop");
-    }
 
     // =========================================================================
     // 🖥️ RENDER UI
@@ -1322,7 +1408,7 @@
 
     document.getElementById("btn-spin").addEventListener("click", triggerSpin);
     document.getElementById("btn-auto").addEventListener("click", toggleAutoSpin);
-    document.getElementById("btn-flex").addEventListener("click", copyFlexCard);
+   document.getElementById("btn-flex").addEventListener("click", openFlexCard);
   </script>
 </body>
 </html>
