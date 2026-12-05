@@ -828,6 +828,35 @@
 }
 
 
+            const showCharacter = size >= 150;
+      const characterSVG = showCharacter ? `
+        <!-- Hoodie / Shoulders -->
+        <path d="M32 218 C38 175, 65 162, 95 162 C125 162, 152 175, 158 218 Z" fill="#1e293b" stroke="#334155" stroke-width="2" />
+        <path d="M72 163 L95 188 L118 163" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+
+        <!-- Neck -->
+        <rect x="81" y="138" width="28" height="30" rx="10" fill="#8d5524" />
+        <path d="M81 142 Q95 152 109 142 L109 150 Q95 158 81 150 Z" fill="#6b3e18" opacity="0.6" />
+
+        <!-- Ear -->
+        <ellipse cx="144" cy="116" rx="8" ry="12" fill="#8d5524" stroke="#6b3e18" stroke-width="1.5" />
+
+        <!-- Face / Jawline -->
+        <path d="M44 106 C44 146, 66 158, 95 158 C124 158, 144 146, 144 106 Z" fill="#9c622e" />
+
+        <!-- Fresh Sunglasses / Shades -->
+        <rect x="46" y="112" width="38" height="15" rx="4" fill="#090d16" stroke="#cbd5e1" stroke-width="1.5" />
+        <rect x="90" y="112" width="38" height="15" rx="4" fill="#090d16" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="84" y1="117" x2="90" y2="117" stroke="#cbd5e1" stroke-width="2" />
+        <line x1="128" y1="117" x2="143" y2="113" stroke="#cbd5e1" stroke-width="2" />
+        <!-- Lens shine -->
+        <line x1="52" y1="115" x2="60" y2="124" stroke="#ffffff" stroke-width="1.5" opacity="0.45" />
+        <line x1="96" y1="115" x2="104" y2="124" stroke="#ffffff" stroke-width="1.5" opacity="0.45" />
+
+        <!-- Confident Smirk -->
+        <path d="M78 142 Q90 147 102 141" fill="none" stroke="#4a2810" stroke-width="2.5" stroke-linecap="round" />
+      ` : "";
+
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 220 220" style="${glowFilter}">
           <defs>
@@ -844,23 +873,29 @@
             ${extraDefs}
           </defs>
 
-          <!-- Flowing tails -->
-          <path d="M138 118 Q185 135 196 198 Q168 188 152 152 Q144 185 128 205 Q116 172 122 128 Z"
+          <!-- Flowing tails (behind character head) -->
+          <path d="M138 112 Q185 130 196 196 Q168 186 152 148 Q144 182 128 202 Q116 170 122 122 Z"
                 fill="${durag.pattern ? domeFill : `url(#tail_${uid})`}" opacity="0.95" />
-          <path d="M148 114 Q198 122 208 182 Q188 175 166 140 Z"
+          <path d="M148 108 Q198 118 208 180 Q188 172 166 136 Z"
                 fill="${durag.highlight}" opacity="0.35" />
 
-          <!-- Durag dome -->
-          <path d="M36 115 C36 58, 154 58, 154 115 C154 128, 134 134, 95 134 C56 134, 36 128, 36 115 Z"
+          ${characterSVG}
+
+          <!-- Durag dome fitted onto character's head -->
+          <path d="M38 112 C38 56, 152 56, 152 112 C152 118, 134 114, 95 114 C56 114, 38 118, 38 112 Z"
                 fill="${domeFill}" />
+
+          <!-- Durag forehead flap / band -->
+          <path d="M40 106 Q95 114 150 106 L149 113 Q95 120 41 113 Z"
+                fill="${durag.highlight}" opacity="0.35" />
 
           <!-- Silk wave sheen -->
           <path d="M52 72 Q92 58 136 70" stroke="${durag.highlight}" stroke-width="3" fill="none" opacity="0.35" stroke-linecap="round" />
           <path d="M46 88 Q92 74 146 86" stroke="${durag.highlight}" stroke-width="2.5" fill="none" opacity="0.28" stroke-linecap="round" />
 
-          <!-- Knot / tie -->
-          <ellipse cx="156" cy="116" rx="13" ry="10" fill="${durag.highlight}" />
-          <ellipse cx="156" cy="116" rx="9" ry="7" fill="${durag.color}" />
+          <!-- Back Knot / tie -->
+          <ellipse cx="154" cy="110" rx="12" ry="9" fill="${durag.highlight}" />
+          <ellipse cx="154" cy="110" rx="8" ry="6" fill="${durag.color}" />
         </svg>
       `;
     }
