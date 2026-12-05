@@ -690,10 +690,9 @@
         { id: "checker", name: "Designer Checker",  rarity: "Epic",      weight: 25,  sellValue: 200,  color: "#18181b", highlight: "#d4af37", fabric: "Luxury Check",  pattern: "checker" },
         { id: "galaxy",  name: "Galaxy Nebula",     rarity: "Legendary", weight: 8,   sellValue: 750,  color: "#3b0764", highlight: "#e879f9", fabric: "Cosmic Silk",   pattern: "galaxy" },
         { id: "chroma",  name: "Rainbow Chroma",    rarity: "Legendary", weight: 3,   sellValue: 2000, color: "#ec4899", highlight: "#38bdf8", fabric: "Live Prism",    pattern: "chroma" },
-                { id: "candy_cane", name: "Candy Cane Swirl",  rarity: "Rare",      weight: 60,  sellValue: 95,   color: "#dc2626", highlight: "#ffffff", fabric: "Peppermint Silk" },
-        { id: "elf_velvet", name: "North Pole Velvet", rarity: "Epic",      weight: 28,  sellValue: 220,  color: "#15803d", highlight: "#facc15", fabric: "Holiday Velvet" },
-        { id: "santa_gold", name: "Santa Sleigh 24K",  rarity: "Legendary", weight: 6,   sellValue: 1100, color: "#b91c1c", highlight: "#fde047", fabric: "Royal Fur & Silk" },
-
+                   { id: "candy_cane", name: "Candy Cane Swirl",  rarity: "Rare",      weight: 60,  sellValue: 95,   color: "#dc2626", highlight: "#ffffff", fabric: "Peppermint Silk", pattern: "candy" },
+        { id: "elf_velvet", name: "North Pole Holly",  rarity: "Epic",      weight: 28,  sellValue: 220,  color: "#15803d", highlight: "#facc15", fabric: "Holly Velvet",    pattern: "holly" },
+        { id: "santa_gold", name: "Santa Sleigh 24K",  rarity: "Legendary", weight: 6,   sellValue: 1100, color: "#b91c1c", highlight: "#fde047", fabric: "Royal Fur & Silk", pattern: "santa" },
         { id: "orange",  name: "MYTHIC ORANGE",     rarity: "Mythic",    weight: 1,   sellValue: 2500,color: "#ff6600", highlight: "#ffb366", fabric: "Solar Aura", isMythic: true }
       ]
     };
@@ -798,7 +797,35 @@
             </stop>
           </linearGradient>`;
         domeFill = `url(#pat_${uid})`;
-      }
+           } else if (durag.pattern === "candy") {
+        extraDefs = `
+          <pattern id="pat_${uid}" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="24" height="24" fill="#ffffff" />
+            <rect width="12" height="24" fill="#dc2626" />
+            <rect x="12" width="2" height="24" fill="#16a34a" />
+          </pattern>`;
+        domeFill = `url(#pat_${uid})`;
+      } else if (durag.pattern === "holly") {
+        extraDefs = `
+          <pattern id="pat_${uid}" width="36" height="36" patternUnits="userSpaceOnUse">
+            <rect width="36" height="36" fill="#14532d" />
+            <ellipse cx="14" cy="18" rx="7" ry="4" transform="rotate(-25 14 18)" fill="#22c55e" />
+            <ellipse cx="22" cy="18" rx="7" ry="4" transform="rotate(25 22 18)" fill="#16a34a" />
+            <circle cx="18" cy="16" r="2.5" fill="#ef4444" />
+            <circle cx="16" cy="20" r="2.5" fill="#dc2626" />
+            <circle cx="20" cy="20" r="2.5" fill="#ef4444" />
+          </pattern>`;
+        domeFill = `url(#pat_${uid})`;
+      } else if (durag.pattern === "santa") {
+        extraDefs = `
+          <pattern id="pat_${uid}" width="40" height="40" patternUnits="userSpaceOnUse">
+            <rect width="40" height="40" fill="#991b1b" />
+            <path d="M0 32 Q10 28 20 32 T40 32 L40 40 L0 40 Z" fill="#f8fafc" />
+            <circle cx="10" cy="12" r="2" fill="#fde047" />
+            <circle cx="30" cy="20" r="2" fill="#fde047" />
+          </pattern>`;
+        domeFill = `url(#pat_${uid})`;
+
 
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 220 220" style="${glowFilter}">
