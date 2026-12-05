@@ -620,6 +620,7 @@
         <button class="tab-btn active" id="tab-btn-inv" onclick="switchTab('inv')">🎒 Collection & Craft</button>
         <button class="tab-btn" id="tab-btn-shop" onclick="switchTab('shop')">🪮 Wave Brush & Pomade Shop</button>
         <button class="tab-btn" id="tab-btn-lb" onclick="switchTab('lb')">🏆 Leaderboard</button>
+        <button class="tab-btn" id="tab-btn-trade" onclick="switchTab('trade')">🤝 Send / Trade</button>
       </div>
 
       <!-- Tab 1: Inventory -->
@@ -657,6 +658,28 @@
           <button class="btn-buy" id="buy-autocraft" onclick="buyUpgrade('autocraft')">$250</button>
         </div>
       </div>
+      <!-- Tab 4: Send / Trade -->
+<div class="tab-content" id="tab-trade">
+  <div style="background:#191e2d;border:1px solid var(--panel-border);border-radius:12px;padding:16px;">
+    <h4 style="color:#60a5fa;margin-bottom:6px;font-size:1rem;">🤝 Send a Durag to Another Player</h4>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">
+      Must be logged into a Cloud Account. Sending removes 1 durag from your collection and delivers it directly to their account!
+    </p>
+
+    <label style="display:block;font-size:0.78rem;color:#cbd5e1;margin-bottom:4px;font-weight:700;">1. Recipient Username:</label>
+    <input type="text" id="trade-target-user" placeholder="Enter player's exact username..."
+           style="width:100%;background:#10141f;border:1px solid #334155;color:#fff;padding:10px 12px;border-radius:10px;margin-bottom:12px;" />
+
+    <label style="display:block;font-size:0.78rem;color:#cbd5e1;margin-bottom:4px;font-weight:700;">2. Select Durag From Your Inventory:</label>
+    <select id="trade-durag-select"
+            style="width:100%;background:#10141f;border:1px solid #334155;color:#fff;padding:10px 12px;border-radius:10px;margin-bottom:14px;">
+    </select>
+
+    <button class="btn-spin" style="width:100%;padding:12px;font-size:0.95rem;" onclick="sendDuragTrade()">
+      📦 Send Durag Now
+    </button>
+  </div>
+</div>
               <!-- Tab 3: Leaderboard -->
         <div class="tab-content" id="tab-lb">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
@@ -1321,15 +1344,19 @@
         }, getSpinDuration() + 180);
       }
     }
-        function switchTab(tab) {
+    function switchTab(tab) {
       document.getElementById("tab-btn-inv").classList.toggle("active", tab === "inv");
       document.getElementById("tab-btn-shop").classList.toggle("active", tab === "shop");
       document.getElementById("tab-btn-lb").classList.toggle("active", tab === "lb");
+      document.getElementById("tab-btn-trade").classList.toggle("active", tab === "trade");
       document.getElementById("tab-inv").classList.toggle("active", tab === "inv");
       document.getElementById("tab-shop").classList.toggle("active", tab === "shop");
       document.getElementById("tab-lb").classList.toggle("active", tab === "lb");
+      document.getElementById("tab-trade").classList.toggle("active", tab === "trade");
       if (tab === "lb") loadLeaderboard(currentLbMode);
+      if (tab === "trade") populateTradeSelect();
     }
+
     // =========================================================================
     // 📋 FLEX CARD SHARE SYSTEM
     // =========================================================================
@@ -1843,6 +1870,92 @@
       }).join("");
     }
 
+    // =========================================================================
+    // 🤝 DIRECT PLAYER-TO-PLAYER DURAG SENDING (CLOUD TRADE)
+    // =========================================================================
+    function populateTradeSelect() {
+      const select = document.getElementById("trade-durag-select");
+      if (!select) return;
+
+      const owned = GAME_CONFIG.durags.filter(d => (state.inventory[d.id] || 0) > 0);
+      if (owned.length === 0) {
+        select.innerHTML = `<option value="">You don't own any durags yet!</option>`;
+        return;
+      }
+
+      select.innerHTML = owned.map(d => {
+        const count = state.inventory[d.id];
+        return `<option value="${d.id}">${d.name} (${d.rarity}) — Owned: x${count}</option>`;
+      }).join("");
+    }
+
+    async function sendDuragTrade() {
+      if (!db || !currentUsername) {
+        showToast("⚠️ Sign into a Cloud Account first to send durags!");
+        return;
+      }
+
+      const targetUser = document.getElementById("trade-target-user").value.trim().toLowerCase();
+      const duragId = document.getElementById("trade-durag-select").value;
+
+      if (!targetUser) {
+        showToast("❌ Enter a recipient username!");
+        return;
+      }
+      if (targetUser === currentUsername.toLowerCase()) {
+        showToast("❌ You can't send a durag to yourself!");
+        return;
+      }
+      if (!duragId || (state.inventory[duragId] || 0) <= 0) {
+        showToast("❌ You don't have that durag to send!");
+        return;
+      }
+
+      const durag = GAME_CONFIG.durags.find(d => d.id === duragId);
+      if (!durag) return;
+
+      // 1. Fetch recipient account from Supabase
+      const { data: recipient, error: fetchErr } = await db
+        .from("player_accounts")
+        .select("username, save_data")
+        .eq("username", targetUser)
+        .maybeSingle();
+
+      if (fetchErr || !recipient) {
+        showToast(`❌ Player "${targetUser}" not found!`);
+        return;
+      }
+
+      // 2. Add durag to recipient's cloud save_data
+      const targetSave = recipient.save_data || {};
+      if (!targetSave.inventory) targetSave.inventory = {};
+      targetSave.inventory[duragId] = (targetSave.inventory[duragId] || 0) + 1;
+
+      const { error: updateErr } = await db
+        .from("player_accounts")
+        .update({ save_data: targetSave, updated_at: new Date().toISOString() })
+        .eq("username", targetUser);
+
+      if (updateErr) {
+        showToast("❌ Trade failed—please try again!");
+        return;
+      }
+
+      // 3. Deduct 1 durag from sender's inventory & save
+      state.inventory[duragId] -= 1;
+      if (state.equippedId === duragId && state.inventory[duragId] <= 0) {
+        const fallback = GAME_CONFIG.durags.find(d => (state.inventory[d.id] || 0) > 0) || GAME_CONFIG.durags[0];
+        state.equippedId = fallback.id;
+        displayDurag(fallback);
+      }
+
+      await saveGame();
+      updateUI();
+      populateTradeSelect();
+      document.getElementById("trade-target-user").value = "";
+      playTone(780, "triangle", 0.25, 0.18);
+      showToast(`🤝 Sent ${durag.name} to ${targetUser}!`);
+    }
 
   </script>
 </body>
