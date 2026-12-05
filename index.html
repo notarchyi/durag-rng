@@ -1650,13 +1650,10 @@
     // =========================================================================
     // ☁️ CLOUD ACCOUNTS (SUPABASE)
     // =========================================================================
-    const SUPABASE_URL = "https://supabase.co";
+      const SUPABASE_URL = "https://" + "pgfoswrhvpucpvxacztc.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_yIIeibaNJzo2nN9P5wd8Iw_CtcSSuuA";
-    const db = (SUPABASE_URL.startsWith("http") && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
     let currentUsername = localStorage.getItem("durag_rng_user") || null;
+    let db = null;
 
     function openAccountModal() {
       document.getElementById("acc-status-text").textContent = currentUsername
@@ -1665,10 +1662,6 @@
       document.getElementById("acc-logout-btn").style.display = currentUsername ? "block" : "none";
       document.getElementById("account-modal").style.display = "flex";
     }
-    const SUPABASE_URL = "https://supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_yIIeibaNJzo2nN9P5wd8Iw_CtcSSuuA";
-    let currentUsername = localStorage.getItem("durag_rng_user") || null;
-    let db = null;
 
     function initSupabase() {
       if (window.supabase) {
