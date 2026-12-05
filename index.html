@@ -1321,13 +1321,15 @@
         }, getSpinDuration() + 180);
       }
     }
-    function switchTab(tab) {
+        function switchTab(tab) {
       document.getElementById("tab-btn-inv").classList.toggle("active", tab === "inv");
       document.getElementById("tab-btn-shop").classList.toggle("active", tab === "shop");
+      document.getElementById("tab-btn-lb").classList.toggle("active", tab === "lb");
       document.getElementById("tab-inv").classList.toggle("active", tab === "inv");
       document.getElementById("tab-shop").classList.toggle("active", tab === "shop");
+      document.getElementById("tab-lb").classList.toggle("active", tab === "lb");
+      if (tab === "lb") loadLeaderboard(currentLbMode);
     }
-
     // =========================================================================
     // 📋 FLEX CARD SHARE SYSTEM
     // =========================================================================
