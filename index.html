@@ -559,7 +559,6 @@
       to { transform: translateY(105vh) rotate(360deg); }
     }
   </style>
- const SUPABASE_URL = "https://pgfoswrhvpucpvxacztc.supabase.co";
 </head>
 <body>
 
@@ -1666,6 +1665,32 @@
       document.getElementById("acc-logout-btn").style.display = currentUsername ? "block" : "none";
       document.getElementById("account-modal").style.display = "flex";
     }
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_yIIeibaNJzo2nN9P5wd8Iw_CtcSSuuA";
+    let currentUsername = localStorage.getItem("durag_rng_user") || null;
+    let db = null;
+
+    function initSupabase() {
+      if (window.supabase) {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        if (currentUsername) {
+          db.from("player_accounts").select("save_data").eq("username", currentUsername).maybeSingle().then(({ data }) => {
+            if (data && data.save_data) {
+              state = { ...state, ...data.save_data };
+              const eq = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
+              displayDurag(eq);
+              updateUI();
+            }
+            updateAccountBadge();
+          });
+        }
+      }
+    }
+
+    const _s = document.createElement("script");
+    _s.src = ["https://cdn.", "jsdelivr.net/npm/", "@supabase/supabase-js@2"].join("");
+    _s.onload = initSupabase;
+    document.head.appendChild(_s);
 
     async function authAccount(mode) {
       if (!db) { showToast("⚠️ Supabase failed to load!"); return; }
@@ -1738,6 +1763,9 @@
         updateAccountBadge();
       });
     }
+    const _s = document.createElement("script");
+    _s.src = ["https://cdn.", "jsdelivr.net/npm/", "@supabase/supabase-js@2"].join("");
+    document.head.appendChild(_s);
 
   </script>
 </body>
