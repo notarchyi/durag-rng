@@ -843,7 +843,65 @@
             <circle cx="30" cy="20" r="2" fill="#fde047" />
           </pattern>`;
         domeFill = `url(#pat_${uid})`;
-}
+
+      } else if (durag.pattern === "sourpatch") {
+        extraDefs = `
+          <pattern id="pat_${uid}" width="54" height="54" patternUnits="userSpaceOnUse">
+            <rect width="54" height="54" fill="#14532d" />
+            <!-- Red Sour Patch Kid -->
+            <g transform="translate(8, 6) rotate(-14)">
+              <circle cx="6" cy="3" r="3" fill="#ef4444" />
+              <rect x="2" y="6" width="8" height="7" rx="2" fill="#ef4444" />
+              <rect x="0" y="6" width="12" height="2.5" rx="1.2" fill="#ef4444" />
+              <rect x="2.5" y="12" width="2.8" height="4.5" rx="1.2" fill="#ef4444" />
+              <rect x="6.7" y="12" width="2.8" height="4.5" rx="1.2" fill="#ef4444" />
+              <circle cx="5" cy="8" r="0.6" fill="#fff" />
+              <circle cx="7" cy="10" r="0.6" fill="#fff" />
+            </g>
+            <!-- Yellow Sour Patch Kid -->
+            <g transform="translate(34, 8) rotate(18)">
+              <circle cx="6" cy="3" r="3" fill="#facc15" />
+              <rect x="2" y="6" width="8" height="7" rx="2" fill="#facc15" />
+              <rect x="0" y="6" width="12" height="2.5" rx="1.2" fill="#facc15" />
+              <rect x="2.5" y="12" width="2.8" height="4.5" rx="1.2" fill="#facc15" />
+              <rect x="6.7" y="12" width="2.8" height="4.5" rx="1.2" fill="#facc15" />
+              <circle cx="5" cy="8" r="0.6" fill="#fff" />
+              <circle cx="7" cy="10" r="0.6" fill="#fff" />
+            </g>
+            <!-- Blue Sour Patch Kid -->
+            <g transform="translate(12, 32) rotate(12)">
+              <circle cx="6" cy="3" r="3" fill="#38bdf8" />
+              <rect x="2" y="6" width="8" height="7" rx="2" fill="#38bdf8" />
+              <rect x="0" y="6" width="12" height="2.5" rx="1.2" fill="#38bdf8" />
+              <rect x="2.5" y="12" width="2.8" height="4.5" rx="1.2" fill="#38bdf8" />
+              <rect x="6.7" y="12" width="2.8" height="4.5" rx="1.2" fill="#38bdf8" />
+              <circle cx="5" cy="8" r="0.6" fill="#fff" />
+              <circle cx="7" cy="10" r="0.6" fill="#fff" />
+            </g>
+            <!-- Orange Sour Patch Kid -->
+            <g transform="translate(35, 31) rotate(-18)">
+              <circle cx="6" cy="3" r="3" fill="#fb923c" />
+              <rect x="2" y="6" width="8" height="7" rx="2" fill="#fb923c" />
+              <rect x="0" y="6" width="12" height="2.5" rx="1.2" fill="#fb923c" />
+              <rect x="2.5" y="12" width="2.8" height="4.5" rx="1.2" fill="#fb923c" />
+              <rect x="6.7" y="12" width="2.8" height="4.5" rx="1.2" fill="#fb923c" />
+              <circle cx="5" cy="8" r="0.6" fill="#fff" />
+              <circle cx="7" cy="10" r="0.6" fill="#fff" />
+            </g>
+          </pattern>`;
+        domeFill = `url(#pat_${uid})`;
+      } else if (durag.pattern === "shiny") {
+        extraDefs = `
+          <linearGradient id="pat_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="35%" stop-color="#ffffff">
+              <animate attributeName="offset" values="0.1;0.8;0.1" dur="1.8s" repeatCount="indefinite" />
+            </stop>
+            <stop offset="65%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#f8fafc" />
+          </linearGradient>`;
+        domeFill = `url(#pat_${uid})`;
+      }
 
 
             const showCharacter = size >= 150;
