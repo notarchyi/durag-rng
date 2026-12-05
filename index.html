@@ -13,6 +13,7 @@
       --text-muted: #8e98b2;
       --accent: #ff6a00;
       --accent-glow: rgba(255, 106, 0, 0.45);
+      --cash: #10b981;
     }
 
     * {
@@ -46,13 +47,13 @@
 
     header {
       width: 100%;
-      max-width: 1050px;
+      max-width: 1120px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       padding: 14px 20px;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
@@ -80,7 +81,7 @@
 
     .stats-bar {
       display: flex;
-      gap: 16px;
+      gap: 12px;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -90,7 +91,7 @@
       border: 1px solid var(--panel-border);
       padding: 6px 14px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .stat-pill span {
@@ -98,15 +99,19 @@
       color: #ffb380;
     }
 
+    .stat-pill.cash span {
+      color: #34d399;
+    }
+
     .update-banner {
       width: 100%;
-      max-width: 1050px;
+      max-width: 1120px;
       background: rgba(255, 106, 0, 0.12);
       border: 1px solid rgba(255, 106, 0, 0.4);
       color: #ffd6b8;
       padding: 10px 16px;
       border-radius: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       font-size: 0.9rem;
       display: flex;
       justify-content: space-between;
@@ -115,13 +120,13 @@
 
     .main-grid {
       width: 100%;
-      max-width: 1050px;
+      max-width: 1120px;
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
+      grid-template-columns: 1fr 1.2fr;
       gap: 20px;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
@@ -129,16 +134,17 @@
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
     }
 
+    /* Stage / Spinner */
     .stage {
       align-items: center;
       text-align: center;
       justify-content: space-between;
-      min-height: 450px;
+      min-height: 490px;
       position: relative;
       overflow: hidden;
     }
@@ -148,7 +154,7 @@
       width: 280px;
       height: 280px;
       border-radius: 50%;
-      top: 42%;
+      top: 40%;
       left: 50%;
       transform: translate(-50%, -50%);
       filter: blur(45px);
@@ -158,18 +164,18 @@
     }
 
     .durag-viewport {
-      width: 240px;
-      height: 240px;
+      width: 230px;
+      height: 230px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 10px 0;
+      margin: 6px 0;
       z-index: 2;
       transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
 
     .durag-viewport.rolling {
-      animation: pulseRoll 0.14s infinite alternate;
+      animation: pulseRoll 0.12s infinite alternate;
     }
 
     @keyframes pulseRoll {
@@ -179,14 +185,14 @@
 
     .pull-info {
       z-index: 2;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .rarity-tag {
       display: inline-block;
       padding: 4px 12px;
       border-radius: 99px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -195,14 +201,14 @@
     }
 
     .pull-name {
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       font-weight: 800;
     }
 
     .pull-odds {
       font-size: 0.85rem;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .controls {
@@ -223,19 +229,19 @@
       border: none;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 1rem;
-      padding: 14px 18px;
+      font-size: 0.95rem;
+      padding: 13px 16px;
       transition: transform 0.1s ease, filter 0.15s ease, background 0.2s ease;
     }
 
     button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-spin {
       flex: 2;
       background: linear-gradient(135deg, #ff7b1c, #e64a00);
       color: white;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       box-shadow: 0 6px 20px var(--accent-glow);
     }
 
@@ -254,40 +260,69 @@
       color: #fff;
     }
 
-    .btn-upgrade {
+    .btn-flex {
       width: 100%;
-      background: #1b2131;
-      color: #ffd6b8;
-      border: 1px solid #333c54;
-      font-size: 0.9rem;
+      background: #1e2538;
+      color: #93c5fd;
+      border: 1px solid #334155;
+      font-size: 0.88rem;
       padding: 10px;
     }
 
-    .btn-upgrade:hover:not(:disabled) {
-      background: #242c42;
+    .btn-flex:hover {
+      background: #27314a;
     }
 
-    .inv-header {
+    /* Tabs on Right Panel */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: #191e2d;
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+
+    .tab-btn.active {
+      background: #232a3e;
+      color: #fff;
+      border-color: #3b4664;
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* Inventory & Crafting */
+    .inv-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .inv-header h2 {
-      font-size: 1.2rem;
-    }
-
-    .craft-rule {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
+      margin-bottom: 4px;
     }
 
     .inventory-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-height: 460px;
+      gap: 9px;
+      max-height: 430px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -298,78 +333,135 @@
       justify-content: space-between;
       background: #191e2d;
       border: 1px solid var(--panel-border);
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 12px;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .inv-item.locked {
-      opacity: 0.45;
+      opacity: 0.42;
     }
 
     .inv-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .mini-icon {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
     }
 
     .inv-details h4 {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       margin-bottom: 2px;
     }
 
     .inv-sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
     .inv-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .count-badge {
       background: #10141f;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.9rem;
-      min-width: 44px;
+      font-size: 0.85rem;
+      min-width: 40px;
       text-align: center;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    .btn-sell {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-sell:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.28);
     }
 
     .btn-craft {
       background: #2a3249;
       color: #fff;
-      padding: 7px 12px;
-      font-size: 0.8rem;
-      border-radius: 8px;
     }
 
     .btn-craft.ready {
-      background: linear-gradient(135deg, #10b981, #059669);
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #fff;
     }
 
     .btn-equip {
       background: #222738;
       color: #cbd5e1;
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      border-radius: 8px;
     }
 
+    /* Wave Brush & Pomade Shop */
+    .shop-item {
+      background: #191e2d;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shop-info h4 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .shop-info p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .shop-level {
+      display: inline-block;
+      font-size: 0.74rem;
+      background: #252d42;
+      color: #ffb380;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    .btn-buy {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      min-width: 115px;
+      text-align: center;
+    }
+
+    /* Mythic Orange Celebration Overlay */
     .mythic-flash {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle, rgba(255,115,0,0.55) 0%, rgba(0,0,0,0.85) 100%);
+      background: radial-gradient(circle, rgba(255,115,0,0.6) 0%, rgba(0,0,0,0.88) 100%);
       z-index: 999;
       display: none;
       align-items: center;
@@ -395,27 +487,54 @@
       text-shadow: 0 0 25px #ff5500;
       margin-bottom: 10px;
     }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="title-group">
-      <h1 id="ui-title">DURAG RNG <span class="version-badge" id="ui-version">v1.0</span></h1>
+      <h1 id="ui-title">DURAG RNG <span class="version-badge" id="ui-version">v1.1</span></h1>
     </div>
     <div class="stats-bar">
-      <div class="stat-pill">Total Spins: <span id="stat-spins">0</span></div>
-      <div class="stat-pill">Luck Boost: <span id="stat-luck">1.0x</span></div>
+      <div class="stat-pill cash">Wave Cash: $<span id="stat-cash">0</span></div>
+      <div class="stat-pill">Spins: <span id="stat-spins">0</span></div>
+      <div class="stat-pill">Luck: <span id="stat-luck">1.00x</span></div>
+      <div class="stat-pill">Speed: <span id="stat-speed">1.0x</span></div>
       <div class="stat-pill">Discovered: <span id="stat-discovered">0/0</span></div>
     </div>
   </header>
 
   <div class="update-banner" id="update-banner">
-    <span id="ui-update-notes">Update v1.0: Every color added! Mythic Orange is the ultimate rare pull.</span>
-    <button style="background:none;color:#ffd6b8;padding:0 6px;font-size:0.85rem;" onclick="document.getElementById('update-banner').style.display='none'">X</button>
+    <span id="ui-update-notes">Update v1.1: Sell duplicates for Wave Cash, shop for Wave Brushes & Pomade, and share Flex Cards!</span>
+    <button style="background:none;color:#ffd6b8;padding:0 6px;font-size:0.85rem;" onclick="document.getElementById('update-banner').style.display='none'">✕</button>
   </div>
 
   <div class="main-grid">
+    <!-- Left Column: Spin Arena -->
     <div class="card stage">
       <div class="aura-bg" id="aura-bg"></div>
 
@@ -432,51 +551,92 @@
           <button class="btn-spin" id="btn-spin">SPIN DURAG</button>
           <button class="btn-auto" id="btn-auto">Auto: OFF</button>
         </div>
-        <button class="btn-upgrade" id="btn-upgrade">Upgrade Wave Brush Luck (Cost: 15 Spins)</button>
+        <button class="btn-flex" id="btn-flex">📋 Copy Shareable Flex Card</button>
       </div>
     </div>
 
+    <!-- Right Column: Collection & Shop Tabs -->
     <div class="card">
-      <div class="inv-header">
-        <h2>Collection & Crafting</h2>
-        <span class="craft-rule" id="craft-rule-label">Fuse 5 duplicates -> Next Tier</span>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-btn-inv" onclick="switchTab('inv')">🎒 Collection & Craft</button>
+        <button class="tab-btn" id="tab-btn-shop" onclick="switchTab('shop')">🪮 Wave Brush & Pomade Shop</button>
       </div>
-      <div class="inventory-list" id="inventory-list"></div>
+
+      <!-- Tab 1: Inventory -->
+      <div class="tab-content active" id="tab-inv">
+        <div class="inv-top-bar">
+          <span id="craft-rule-label">Fuse 5 duplicates → Next Tier</span>
+          <button class="btn-sm btn-sell" onclick="sellAllDuplicates()">Sell All Extras (Keep 1)</button>
+        </div>
+        <div class="inventory-list" id="inventory-list"></div>
+      </div>
+
+      <!-- Tab 2: Shop -->
+      <div class="tab-content" id="tab-shop">
+        <div class="shop-item">
+          <div class="shop-info">
+            <h4>🫙 Shea Moisture Pomade <span class="shop-level" id="lvl-pomade">Lv. 1</span></h4>
+            <p>Increases your RNG Luck by <strong>+0.25x</strong> per level for rarer durag drops.</p>
+          </div>
+          <button class="btn-buy" id="buy-pomade" onclick="buyUpgrade('pomade')">$25</button>
+        </div>
+
+        <div class="shop-item">
+          <div class="shop-info">
+            <h4>🪮 Boar Bristle Wave Brush <span class="shop-level" id="lvl-brush">Lv. 1</span></h4>
+            <p>Cuts spin animation time by <strong>15%</strong> per level for ultra-fast rolling.</p>
+          </div>
+          <button class="btn-buy" id="buy-brush" onclick="buyUpgrade('brush')">$40</button>
+        </div>
+
+        <div class="shop-item">
+          <div class="shop-info">
+            <h4>⚡ Auto-Craft Pro Chip <span class="shop-level" id="lvl-autocraft">LOCKED</span></h4>
+            <p>Automatically fuses 5 duplicates into the next tier up right after you spin.</p>
+          </div>
+          <button class="btn-buy" id="buy-autocraft" onclick="buyUpgrade('autocraft')">$250</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="mythic-flash" id="mythic-flash" onclick="this.classList.remove('show')">
-    <h1>MYTHIC PULL!</h1>
-    <p style="font-size:1.3rem;margin-bottom:20px;">You unlocked the ultra-rare <strong>MYTHIC ORANGE DURAG</strong>!</p>
-    <button class="btn-spin" style="flex:none;padding:12px 28px;">CLAIM & FLEX</button>
+  <!-- Mythic Orange Celebration Modal -->
+  <div class="mythic-flash" id="mythic-flash">
+    <h1>🔥 MYTHIC PULL! 🔥</h1>
+    <p style="font-size:1.25rem;margin-bottom:20px;">You unlocked the ultra-rare <strong>MYTHIC ORANGE DURAG</strong>!</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn-flex" style="width:auto;padding:12px 22px;" onclick="copyFlexCard()">📋 Copy Flex Card</button>
+      <button class="btn-spin" style="flex:none;padding:12px 28px;" onclick="document.getElementById('mythic-flash').classList.remove('show')">CLAIM & FLEX</button>
+    </div>
   </div>
+
+  <div class="toast" id="toast">Copied Flex Card to clipboard!</div>
 
   <script>
     // =========================================================================
-    // GAME_CONFIG — EDIT THIS SECTION ANYTIME TO ADD UPDATES & NEW DURAGS!
+    // 🛠️ GAME_CONFIG — EDIT THIS SECTION ANYTIME TO ADD UPDATES & NEW DURAGS!
     // =========================================================================
     const GAME_CONFIG = {
       gameTitle: "DURAG RNG",
       version: "v1.1",
-     updateNotes: "Added Diamond Ice Durag!",
+      updateNotes: "🔥 UPDATE v1.1: Sell extras for Wave Cash, upgrade in the Wave Brush & Pomade Shop, and share Flex Cards!",
       craftCost: 5,
-      spinDurationMs: 650,
+      baseSpinMs: 650,
 
       durags: [
-        { id: "black",   name: "Classic Black",     rarity: "Common",    weight: 450, color: "#1c1f26", highlight: "#3b4252", fabric: "Silky" },
-        { id: "white",   name: "Crisp White",       rarity: "Common",    weight: 350, color: "#e5e9f0", highlight: "#ffffff", fabric: "Silky" },
-        { id: "grey",    name: "Storm Grey",        rarity: "Common",    weight: 280, color: "#64748b", highlight: "#94a3b8", fabric: "Cotton" },
-        { id: "brown",   name: "Mocha Brown",       rarity: "Uncommon",  weight: 180, color: "#6b4226", highlight: "#8c5835", fabric: "Velvet" },
-        { id: "navy",    name: "Midnight Navy",     rarity: "Uncommon",  weight: 150, color: "#1e3a8a", highlight: "#3b82f6", fabric: "Silky" },
-        { id: "blue",    name: "Royal Blue",        rarity: "Rare",      weight: 100, color: "#2563eb", highlight: "#60a5fa", fabric: "Satin" },
-        { id: "cyan",    name: "Ice Cyan",          rarity: "Rare",      weight: 80,  color: "#06b6d4", highlight: "#67e8f9", fabric: "Silky" },
-        { id: "green",   name: "Emerald Green",     rarity: "Rare",      weight: 65,  color: "#16a34a", highlight: "#4ade80", fabric: "Velvet" },
-        { id: "red",     name: "Crimson Red",       rarity: "Epic",      weight: 40,  color: "#dc2626", highlight: "#f87171", fabric: "Velvet" },
-        { id: "pink",    name: "Bubblegum Pink",    rarity: "Epic",      weight: 30,  color: "#ec4899", highlight: "#f472b6", fabric: "Satin" },
-        { id: "purple",  name: "Royal Purple",      rarity: "Legendary", weight: 18,  color: "#7c3aed", highlight: "#a78bfa", fabric: "Velvet" },
-        { id: "yellow",  name: "24K Gold Yellow",   rarity: "Legendary", weight: 10,  color: "#eab308", highlight: "#fef08a", fabric: "24K Silk" },
-        { id: "diamond", name: "Diamond Ice", rarity: "Legendary", weight: 5, color: "#38bdf8", highlight: "#e0f2fe", fabric: "Crystal" },
-        { id: "orange",  name: "MYTHIC ORANGE",     rarity: "Mythic",    weight: 1,   color: "#ff6600", highlight: "#ffb366", fabric: "Solar Aura", isMythic: true }
+        { id: "black",   name: "Classic Black",     rarity: "Common",    weight: 450, sellValue: 2,   color: "#1c1f26", highlight: "#3b4252", fabric: "Silky" },
+        { id: "white",   name: "Crisp White",       rarity: "Common",    weight: 350, sellValue: 3,   color: "#e5e9f0", highlight: "#ffffff", fabric: "Silky" },
+        { id: "grey",    name: "Storm Grey",        rarity: "Common",    weight: 280, sellValue: 4,   color: "#64748b", highlight: "#94a3b8", fabric: "Cotton" },
+        { id: "brown",   name: "Mocha Brown",       rarity: "Uncommon",  weight: 180, sellValue: 8,   color: "#6b4226", highlight: "#8c5835", fabric: "Velvet" },
+        { id: "navy",    name: "Midnight Navy",     rarity: "Uncommon",  weight: 150, sellValue: 10,  color: "#1e3a8a", highlight: "#3b82f6", fabric: "Silky" },
+        { id: "blue",    name: "Royal Blue",        rarity: "Rare",      weight: 100, sellValue: 18,  color: "#2563eb", highlight: "#60a5fa", fabric: "Satin" },
+        { id: "cyan",    name: "Ice Cyan",          rarity: "Rare",      weight: 80,  sellValue: 24,  color: "#06b6d4", highlight: "#67e8f9", fabric: "Silky" },
+        { id: "green",   name: "Emerald Green",     rarity: "Rare",      weight: 65,  sellValue: 32,  color: "#16a34a", highlight: "#4ade80", fabric: "Velvet" },
+        { id: "red",     name: "Crimson Red",       rarity: "Epic",      weight: 40,  sellValue: 60,  color: "#dc2626", highlight: "#f87171", fabric: "Velvet" },
+        { id: "pink",    name: "Bubblegum Pink",    rarity: "Epic",      weight: 30,  sellValue: 85,  color: "#ec4899", highlight: "#f472b6", fabric: "Satin" },
+        { id: "purple",  name: "Royal Purple",      rarity: "Legendary", weight: 18,  sellValue: 160, color: "#7c3aed", highlight: "#a78bfa", fabric: "Velvet" },
+        { id: "yellow",  name: "24K Gold Yellow",   rarity: "Legendary", weight: 10,  sellValue: 300, color: "#eab308", highlight: "#fef08a", fabric: "24K Silk" },
+        { id: "orange",  name: "MYTHIC ORANGE",     rarity: "Mythic",    weight: 1,   sellValue: 2500,color: "#ff6600", highlight: "#ffb366", fabric: "Solar Aura", isMythic: true }
       ]
     };
 
@@ -489,13 +649,22 @@
       Mythic: "#ff6600"
     };
 
+    // =========================================================================
+    // 💾 SAVE DATA & STATE (Backward compatible with v1.0)
+    // =========================================================================
     const SAVE_KEY = "durag_rng_save_v1";
     let state = {
       spins: 0,
+      cash: 0,
       luckLevel: 1,
+      brushLevel: 1,
+      autoCraftUnlocked: false,
+      autoCraftEnabled: false,
       inventory: {},
       equippedId: "black"
     };
+
+    let lastPullOddsText = "Every color available — Orange is Mythic Rare";
 
     function loadGame() {
       try {
@@ -513,6 +682,9 @@
       } catch (e) { console.warn("Could not save:", e); }
     }
 
+    // =========================================================================
+    // 🎨 3D-STYLED DURAG SVG GENERATOR
+    // =========================================================================
     function createDuragSVG(durag, size = 210) {
       const uid = durag.id + "_" + Math.random().toString(36).slice(2, 7);
       const glowFilter = durag.isMythic
@@ -551,6 +723,9 @@
       `;
     }
 
+    // =========================================================================
+    // 🔊 SYNTHESIZED SOUND EFFECTS
+    // =========================================================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     function playTone(freq, type = "sine", duration = 0.08, vol = 0.12) {
@@ -574,6 +749,9 @@
       });
     }
 
+    // =========================================================================
+    // 🎲 RNG MATH, SHOP & CRAFTING LOGIC
+    // =========================================================================
     let isSpinning = false;
     let autoSpinInterval = null;
 
@@ -581,8 +759,19 @@
       return 1 + (state.luckLevel - 1) * 0.25;
     }
 
-    function getUpgradeCost() {
-      return Math.floor(15 * Math.pow(1.65, state.luckLevel - 1));
+    function getSpinDuration() {
+      return Math.max(120, Math.round(GAME_CONFIG.baseSpinMs * Math.pow(0.85, state.brushLevel - 1)));
+    }
+
+    function getSpeedMultiplier() {
+      return (GAME_CONFIG.baseSpinMs / getSpinDuration()).toFixed(1);
+    }
+
+    function getUpgradeCost(type) {
+      if (type === "pomade") return Math.floor(25 * Math.pow(1.6, state.luckLevel - 1));
+      if (type === "brush") return Math.floor(40 * Math.pow(1.75, state.brushLevel - 1));
+      if (type === "autocraft") return 250;
+      return 9999;
     }
 
     function rollDurag() {
@@ -604,6 +793,18 @@
       return { durag: GAME_CONFIG.durags[0], chancePct: 50 };
     }
 
+    function runAutoCraft() {
+      if (!state.autoCraftUnlocked || !state.autoCraftEnabled) return;
+      for (let i = 0; i < GAME_CONFIG.durags.length - 1; i++) {
+        const curr = GAME_CONFIG.durags[i];
+        const next = GAME_CONFIG.durags[i + 1];
+        while ((state.inventory[curr.id] || 0) >= GAME_CONFIG.craftCost) {
+          state.inventory[curr.id] -= GAME_CONFIG.craftCost;
+          state.inventory[next.id] = (state.inventory[next.id] || 0) + 1;
+        }
+      }
+    }
+
     function triggerSpin() {
       if (isSpinning) return;
       isSpinning = true;
@@ -613,13 +814,14 @@
       btnSpin.disabled = true;
       viewport.classList.add("rolling");
 
+      const spinMs = getSpinDuration();
       let tick = 0;
       const cycleTimer = setInterval(() => {
         const preview = GAME_CONFIG.durags[tick % GAME_CONFIG.durags.length];
         viewport.innerHTML = createDuragSVG(preview, 210);
-        playTone(220 + (tick % 6) * 45, "sine", 0.05, 0.06);
+        playTone(220 + (tick % 6) * 45, "sine", 0.04, 0.05);
         tick++;
-      }, 65);
+      }, Math.max(40, Math.floor(spinMs / 8)));
 
       setTimeout(() => {
         clearInterval(cycleTimer);
@@ -630,6 +832,7 @@
         state.inventory[durag.id] = (state.inventory[durag.id] || 0) + 1;
         state.equippedId = durag.id;
 
+        runAutoCraft();
         displayDurag(durag, chancePct);
 
         if (durag.isMythic) {
@@ -640,14 +843,14 @@
           playMythicFanfare();
           if (autoSpinInterval) toggleAutoSpin();
         } else {
-          playTone(440, "triangle", 0.14, 0.14);
+          playTone(440, "triangle", 0.12, 0.12);
         }
 
         saveGame();
         updateUI();
         isSpinning = false;
         btnSpin.disabled = false;
-      }, GAME_CONFIG.spinDurationMs);
+      }, spinMs);
     }
 
     function displayDurag(durag, chancePct = null) {
@@ -657,11 +860,11 @@
       const nameEl = document.getElementById("pull-name");
       const oddsEl = document.getElementById("pull-odds");
 
-      viewport.innerHTML = createDuragSVG(durag, 220);
+      viewport.innerHTML = createDuragSVG(durag, 215);
       aura.style.background = durag.color;
       aura.style.opacity = durag.isMythic ? "0.7" : "0.35";
 
-      rarityEl.textContent = `${durag.rarity} - ${durag.fabric}`;
+      rarityEl.textContent = `${durag.rarity} • ${durag.fabric}`;
       rarityEl.style.background = RARITY_COLORS[durag.rarity] || "#334155";
       rarityEl.style.color = durag.rarity === "Legendary" ? "#000" : "#fff";
 
@@ -670,9 +873,43 @@
 
       if (chancePct !== null) {
         const oneIn = Math.max(1, Math.round(100 / chancePct));
-        oddsEl.textContent = `Drop Odds: ~1 in ${oneIn.toLocaleString()} (${chancePct.toFixed(2)}%)`;
+        lastPullOddsText = `1 in ${oneIn.toLocaleString()} (${chancePct.toFixed(2)}%)`;
+        oddsEl.textContent = `Drop Odds: ~${lastPullOddsText}`;
       } else {
-        oddsEl.textContent = `Currently Equipped`;
+        oddsEl.textContent = `Currently Equipped • Sells for $${durag.sellValue}`;
+      }
+    }
+
+    function sellDurag(id) {
+      const durag = GAME_CONFIG.durags.find(d => d.id === id);
+      if (!durag) return;
+      if ((state.inventory[id] || 0) > 0) {
+        state.inventory[id] -= 1;
+        state.cash += durag.sellValue;
+        playTone(523.25, "sine", 0.08, 0.12);
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function sellAllDuplicates() {
+      let earned = 0;
+      GAME_CONFIG.durags.forEach(d => {
+        const count = state.inventory[d.id] || 0;
+        if (count > 1 && !d.isMythic) {
+          const extras = count - 1;
+          state.inventory[d.id] = 1;
+          earned += extras * d.sellValue;
+        }
+      });
+      if (earned > 0) {
+        state.cash += earned;
+        playTone(659.25, "triangle", 0.15, 0.15);
+        showToast(`Sold extra durags for +$${earned.toLocaleString()} Wave Cash!`);
+        saveGame();
+        updateUI();
+      } else {
+        showToast("No extra duplicates to sell (keeps 1 of each)!");
       }
     }
 
@@ -681,8 +918,7 @@
       const next = GAME_CONFIG.durags[index + 1];
       if (!current || !next) return;
 
-      const owned = state.inventory[current.id] || 0;
-      if (owned >= GAME_CONFIG.craftCost) {
+      if ((state.inventory[current.id] || 0) >= GAME_CONFIG.craftCost) {
         state.inventory[current.id] -= GAME_CONFIG.craftCost;
         state.inventory[next.id] = (state.inventory[next.id] || 0) + 1;
         state.equippedId = next.id;
@@ -693,7 +929,6 @@
           document.getElementById("mythic-flash").classList.add("show");
           playMythicFanfare();
         }
-
         saveGame();
         updateUI();
       }
@@ -705,6 +940,29 @@
         state.equippedId = id;
         displayDurag(durag);
         saveGame();
+      }
+    }
+
+    function buyUpgrade(type) {
+      const cost = getUpgradeCost(type);
+      if (type === "autocraft" && state.autoCraftUnlocked) {
+        state.autoCraftEnabled = !state.autoCraftEnabled;
+        saveGame();
+        updateUI();
+        return;
+      }
+
+      if (state.cash >= cost) {
+        state.cash -= cost;
+        if (type === "pomade") state.luckLevel += 1;
+        if (type === "brush") state.brushLevel += 1;
+        if (type === "autocraft") {
+          state.autoCraftUnlocked = true;
+          state.autoCraftEnabled = true;
+        }
+        playTone(660, "sine", 0.18, 0.15);
+        saveGame();
+        updateUI();
       }
     }
 
@@ -721,39 +979,91 @@
         triggerSpin();
         autoSpinInterval = setInterval(() => {
           if (!isSpinning) triggerSpin();
-        }, GAME_CONFIG.spinDurationMs + 250);
+        }, getSpinDuration() + 180);
       }
     }
 
-    function buyLuckUpgrade() {
-      const cost = getUpgradeCost();
-      if (state.spins >= cost) {
-        state.spins -= cost;
-        state.luckLevel += 1;
-        playTone(660, "sine", 0.2, 0.16);
-        saveGame();
-        updateUI();
-      }
+    // =========================================================================
+    // 📋 FLEX CARD SHARE SYSTEM
+    // =========================================================================
+    function copyFlexCard() {
+      const equipped = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
+      const discovered = GAME_CONFIG.durags.filter(d => (state.inventory[d.id] || 0) > 0).length;
+      const gameUrl = window.location.href;
+
+      const flexText = [
+        `🔥 DURAG RNG FLEX CARD 🔥`,
+        `👑 Equipped: ${equipped.name} [${equipped.rarity}]`,
+        `🎲 Odds: ${lastPullOddsText}`,
+        `🔄 Total Spins: ${state.spins.toLocaleString()} | 🎒 Discovered: ${discovered}/${GAME_CONFIG.durags.length}`,
+        `Play here: ${gameUrl}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(flexText).then(() => {
+        showToast("📋 Flex Card copied! Paste it in Discord or chat.");
+      }).catch(() => {
+        showToast("Could not copy automatically — check browser permissions.");
+      });
     }
 
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tabName) {
+      document.getElementById("tab-inv").classList.toggle("active", tabName === "inv");
+      document.getElementById("tab-shop").classList.toggle("active", tabName === "shop");
+      document.getElementById("tab-btn-inv").classList.toggle("active", tabName === "inv");
+      document.getElementById("tab-btn-shop").classList.toggle("active", tabName === "shop");
+    }
+
+    // =========================================================================
+    // 🖥️ RENDER UI
+    // =========================================================================
     function updateUI() {
       document.getElementById("ui-title").innerHTML =
         `${GAME_CONFIG.gameTitle} <span class="version-badge">${GAME_CONFIG.version}</span>`;
       document.getElementById("ui-update-notes").textContent = GAME_CONFIG.updateNotes;
       document.getElementById("craft-rule-label").textContent =
-        `Fuse ${GAME_CONFIG.craftCost} duplicates -> Next Tier`;
+        `Fuse ${GAME_CONFIG.craftCost} duplicates → Next Tier`;
 
+      document.getElementById("stat-cash").textContent = state.cash.toLocaleString();
       document.getElementById("stat-spins").textContent = state.spins.toLocaleString();
       document.getElementById("stat-luck").textContent = `${getLuckMultiplier().toFixed(2)}x`;
+      document.getElementById("stat-speed").textContent = `${getSpeedMultiplier()}x`;
 
       const discoveredCount = GAME_CONFIG.durags.filter(d => (state.inventory[d.id] || 0) > 0).length;
       document.getElementById("stat-discovered").textContent = `${discoveredCount}/${GAME_CONFIG.durags.length}`;
 
-      const upgradeBtn = document.getElementById("btn-upgrade");
-      const cost = getUpgradeCost();
-      upgradeBtn.textContent = `Upgrade Wave Brush Luck Lv.${state.luckLevel + 1} (Cost: ${cost} Spins)`;
-      upgradeBtn.disabled = state.spins < cost;
+      // Update Shop Buttons
+      const pomadeCost = getUpgradeCost("pomade");
+      document.getElementById("lvl-pomade").textContent = `Lv. ${state.luckLevel}`;
+      const btnPomade = document.getElementById("buy-pomade");
+      btnPomade.textContent = `$${pomadeCost.toLocaleString()}`;
+      btnPomade.disabled = state.cash < pomadeCost;
 
+      const brushCost = getUpgradeCost("brush");
+      document.getElementById("lvl-brush").textContent = `Lv. ${state.brushLevel}`;
+      const btnBrush = document.getElementById("buy-brush");
+      btnBrush.textContent = `$${brushCost.toLocaleString()}`;
+      btnBrush.disabled = state.cash < brushCost;
+
+      const autoCost = getUpgradeCost("autocraft");
+      const btnAutoCraft = document.getElementById("buy-autocraft");
+      if (state.autoCraftUnlocked) {
+        document.getElementById("lvl-autocraft").textContent = state.autoCraftEnabled ? "ON" : "OFF";
+        btnAutoCraft.textContent = state.autoCraftEnabled ? "Disable" : "Enable";
+        btnAutoCraft.disabled = false;
+      } else {
+        document.getElementById("lvl-autocraft").textContent = "LOCKED";
+        btnAutoCraft.textContent = `$${autoCost}`;
+        btnAutoCraft.disabled = state.cash < autoCost;
+      }
+
+      // Render Inventory Rows
       const list = document.getElementById("inventory-list");
       list.innerHTML = "";
 
@@ -767,28 +1077,32 @@
 
         row.innerHTML = `
           <div class="inv-left">
-            <div class="mini-icon">${createDuragSVG(durag, 42)}</div>
+            <div class="mini-icon">${createDuragSVG(durag, 40)}</div>
             <div class="inv-details">
               <h4 style="color:${durag.isMythic ? '#ff8800' : '#fff'}">${durag.name}</h4>
-              <div class="inv-sub">${durag.rarity} - ${durag.fabric}</div>
+              <div class="inv-sub">${durag.rarity} • Worth $${durag.sellValue}</div>
             </div>
           </div>
           <div class="inv-actions">
             <div class="count-badge">x${count}</div>
-            ${count > 0 ? `<button class="btn-equip" onclick="equipDurag('${durag.id}')">Wear</button>` : ""}
+            ${count > 0 ? `<button class="btn-sm btn-equip" onclick="equipDurag('${durag.id}')">Wear</button>` : ""}
+            ${count > 0 ? `<button class="btn-sm btn-sell" onclick="sellDurag('${durag.id}')">Sell $${durag.sellValue}</button>` : ""}
             ${nextDurag ? `
-              <button class="btn-craft ${canCraft ? "ready" : ""}"
+              <button class="btn-sm btn-craft ${canCraft ? "ready" : ""}"
                       ${canCraft ? "" : "disabled"}
                       onclick="craftNextTier(${idx})">
-                Craft ${nextDurag.name.split(" ")[0]} (${GAME_CONFIG.craftCost})
+                Fuse (${GAME_CONFIG.craftCost})
               </button>
-            ` : `<span style="font-size:0.75rem;color:#ff8800;font-weight:700;">MAX TIER</span>`}
+            ` : `<span style="font-size:0.75rem;color:#ff8800;font-weight:700;">MAX</span>`}
           </div>
         `;
         list.appendChild(row);
       });
     }
 
+    // =========================================================================
+    // 🚀 INITIALIZE GAME
+    // =========================================================================
     loadGame();
     const initialDurag = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
     displayDurag(initialDurag);
@@ -796,7 +1110,7 @@
 
     document.getElementById("btn-spin").addEventListener("click", triggerSpin);
     document.getElementById("btn-auto").addEventListener("click", toggleAutoSpin);
-    document.getElementById("btn-upgrade").addEventListener("click", buyLuckUpgrade);
+    document.getElementById("btn-flex").addEventListener("click", copyFlexCard);
   </script>
 </body>
 </html>
