@@ -1178,6 +1178,12 @@
         }, getSpinDuration() + 180);
       }
     }
+    function switchTab(tab) {
+      document.getElementById("tab-btn-inv").classList.toggle("active", tab === "inv");
+      document.getElementById("tab-btn-shop").classList.toggle("active", tab === "shop");
+      document.getElementById("tab-inv").classList.toggle("active", tab === "inv");
+      document.getElementById("tab-shop").classList.toggle("active", tab === "shop");
+    }
 
     // =========================================================================
     // 📋 FLEX CARD SHARE SYSTEM
