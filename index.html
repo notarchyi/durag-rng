@@ -511,6 +511,53 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+        /* 🎄 CHRISTMAS EVENT THEME */
+    body {
+      background: radial-gradient(circle at top, #2a0d12 0%, #09130e 55%, #070a0f 100%) !important;
+    }
+
+    .xmas-bar {
+      width: 100%;
+      max-width: 1120px;
+      background: linear-gradient(90deg, #991b1b, #166534, #991b1b);
+      border: 2px solid #fbbf24;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+    }
+
+    .xmas-timer {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid #fbbf24;
+      color: #fde047;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 1rem;
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -15px;
+      color: #fff;
+      font-size: 1.1rem;
+      user-select: none;
+      pointer-events: none;
+      z-index: 50;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
   </style>
 </head>
 <body>
@@ -527,7 +574,10 @@
       <div class="stat-pill">Discovered: <span id="stat-discovered">0/0</span></div>
     </div>
   </header>
-
+  <div class="xmas-bar">
+    <span>🎄 CHRISTMAS EVENT LIVE! Limited Holiday Durags & Festive Snow!</span>
+    <span class="xmas-timer" id="xmas-countdown">Loading Christmas Countdown...</span>
+  </div>
   <div class="update-banner" id="update-banner">
     <span id="ui-update-notes">Update v1.1: Sell duplicates for Wave Cash, shop for Wave Brushes & Pomade, and share Flex Cards!</span>
     <button style="background:none;color:#ffd6b8;padding:0 6px;font-size:0.85rem;" onclick="document.getElementById('update-banner').style.display='none'">✕</button>
@@ -640,6 +690,10 @@
         { id: "checker", name: "Designer Checker",  rarity: "Epic",      weight: 25,  sellValue: 200,  color: "#18181b", highlight: "#d4af37", fabric: "Luxury Check",  pattern: "checker" },
         { id: "galaxy",  name: "Galaxy Nebula",     rarity: "Legendary", weight: 8,   sellValue: 750,  color: "#3b0764", highlight: "#e879f9", fabric: "Cosmic Silk",   pattern: "galaxy" },
         { id: "chroma",  name: "Rainbow Chroma",    rarity: "Legendary", weight: 3,   sellValue: 2000, color: "#ec4899", highlight: "#38bdf8", fabric: "Live Prism",    pattern: "chroma" },
+                { id: "candy_cane", name: "Candy Cane Swirl",  rarity: "Rare",      weight: 60,  sellValue: 95,   color: "#dc2626", highlight: "#ffffff", fabric: "Peppermint Silk" },
+        { id: "elf_velvet", name: "North Pole Velvet", rarity: "Epic",      weight: 28,  sellValue: 220,  color: "#15803d", highlight: "#facc15", fabric: "Holiday Velvet" },
+        { id: "santa_gold", name: "Santa Sleigh 24K",  rarity: "Legendary", weight: 6,   sellValue: 1100, color: "#b91c1c", highlight: "#fde047", fabric: "Royal Fur & Silk" },
+
         { id: "orange",  name: "MYTHIC ORANGE",     rarity: "Mythic",    weight: 1,   sellValue: 2500,color: "#ff6600", highlight: "#ffb366", fabric: "Solar Aura", isMythic: true }
       ]
     };
@@ -1159,6 +1213,40 @@
         `;
         list.appendChild(row);
       });
+    }
+    // =========================================================================
+    // 🎄 CHRISTMAS COUNTDOWN & SNOWFALL
+    // =========================================================================
+    function updateChristmasCountdown() {
+      const now = new Date();
+      let year = now.getFullYear();
+      let xmas = new Date(year, 11, 25, 0, 0, 0); // Dec 25
+      if (now > xmas) xmas = new Date(year + 1, 11, 25, 0, 0, 0);
+
+      const diff = xmas - now;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      const el = document.getElementById("xmas-countdown");
+      if (el) {
+        el.textContent = `🎅 ${days}d ${hours}h ${mins}m ${secs}s until Christmas!`;
+      }
+    }
+    setInterval(updateChristmasCountdown, 1000);
+    updateChristmasCountdown();
+
+    for (let i = 0; i < 28; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.textContent = "❄";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.opacity = (Math.random() * 0.6 + 0.25).toFixed(2);
+      flake.style.fontSize = (Math.random() * 10 + 10) + "px";
+      flake.style.animationDuration = (Math.random() * 6 + 5) + "s";
+      flake.style.animationDelay = (Math.random() * 5) + "s";
+      document.body.appendChild(flake);
     }
 
     // =========================================================================
