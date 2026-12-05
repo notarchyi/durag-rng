@@ -619,6 +619,7 @@
       <div class="tabs">
         <button class="tab-btn active" id="tab-btn-inv" onclick="switchTab('inv')">🎒 Collection & Craft</button>
         <button class="tab-btn" id="tab-btn-shop" onclick="switchTab('shop')">🪮 Wave Brush & Pomade Shop</button>
+        <button class="tab-btn" id="tab-btn-lb" onclick="switchTab('lb')">🏆 Leaderboard</button>
       </div>
 
       <!-- Tab 1: Inventory -->
@@ -656,6 +657,20 @@
           <button class="btn-buy" id="buy-autocraft" onclick="buyUpgrade('autocraft')">$250</button>
         </div>
       </div>
+              <!-- Tab 3: Leaderboard -->
+        <div class="tab-content" id="tab-lb">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm btn-craft ready" id="lb-mode-spins" onclick="loadLeaderboard('spins')">🎲 Most Spins</button>
+              <button class="btn-sm btn-equip" id="lb-mode-rare" onclick="loadLeaderboard('rare')">👑 Rarest Durag</button>
+            </div>
+            <button class="btn-sm btn-auto" onclick="loadLeaderboard(currentLbMode)">🔄 Refresh</button>
+          </div>
+          <div id="leaderboard-list" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;">
+            <p style="color:var(--text-muted);font-size:0.85rem;">Loading live rankings...</p>
+          </div>
+        </div>
+
     </div>
   </div>
 
@@ -1745,7 +1760,87 @@
       }
     };
 
-   
+       // =========================================================================
+    // 🏆 LIVE CLOUD LEADERBOARD (TOTAL SPINS & RAREST DURAG)
+    // =========================================================================
+    const HIDDEN_ADMIN_USERS = ["archyi", "notarchyi"]; // Add any admin/giveaway usernames to hide from top 10
+    let currentLbMode = "spins";
+
+    function getRarestOwnedIndex(inv) {
+      if (!inv) return 0;
+      for (let i = GAME_CONFIG.durags.length - 1; i >= 0; i--) {
+        if ((inv[GAME_CONFIG.durags[i].id] || 0) > 0) return i;
+      }
+      return 0;
+    }
+
+    async function loadLeaderboard(mode = "spins") {
+      currentLbMode = mode;
+      const listEl = document.getElementById("leaderboard-list");
+
+      document.getElementById("lb-mode-spins").className = mode === "spins" ? "btn-sm btn-craft ready" : "btn-sm btn-equip";
+      document.getElementById("lb-mode-rare").className = mode === "rare" ? "btn-sm btn-craft ready" : "btn-sm btn-equip";
+
+      if (!db) {
+        listEl.innerHTML = `<p style="color:#f87171;font-size:0.85rem;">⚠️ Cloud database still connecting—click Refresh in 2 seconds.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">Fetching Top 10 players...</p>`;
+      const { data, error } = await db.from("player_accounts").select("username, save_data");
+
+      if (error || !data) {
+        listEl.innerHTML = `<p style="color:#f87171;font-size:0.85rem;">❌ Could not load leaderboard.</p>`;
+        return;
+      }
+
+      const players = data
+        .filter(row => !HIDDEN_ADMIN_USERS.includes(row.username.toLowerCase()))
+        .map(row => {
+          const s = row.save_data || {};
+          const rarestIdx = getRarestOwnedIndex(s.inventory);
+          return {
+            username: row.username,
+            spins: s.spins || 0,
+            rarestIdx,
+            rarestDurag: GAME_CONFIG.durags[rarestIdx] || GAME_CONFIG.durags[0]
+          };
+        });
+
+      if (mode === "spins") {
+        players.sort((a, b) => b.spins - a.spins);
+      } else {
+        players.sort((a, b) => b.rarestIdx - a.rarestIdx || b.spins - a.spins);
+      }
+
+      const top10 = players.slice(0, 10);
+      if (top10.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No ranked players yet—create an account and start spinning!</p>`;
+        return;
+      }
+
+      listEl.innerHTML = top10.map((p, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const rarityColor = RARITY_COLORS[p.rarestDurag.rarity] || "#94a3b8";
+        const rightStat = mode === "spins"
+          ? `<span style="font-weight:800;color:#ffb380;">${p.spins.toLocaleString()} Spins</span>`
+          : `<span style="font-weight:800;color:${rarityColor};">${p.rarestDurag.name}</span>`;
+
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#191e2d;border:1px solid var(--panel-border);padding:10px 14px;border-radius:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-weight:900;min-width:28px;">${medal}</span>
+              <div>
+                <div style="font-weight:800;color:#fff;font-size:0.92rem;">${p.username}</div>
+                <div style="font-size:0.74rem;color:var(--text-muted);">Best: ${p.rarestDurag.name} • ${p.spins.toLocaleString()} spins</div>
+              </div>
+            </div>
+            <div>${rightStat}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
 
   </script>
 </body>
