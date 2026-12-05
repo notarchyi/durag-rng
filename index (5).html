@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DURAG RNG</title>
+  <style>
+    :root {
+      --bg-dark: #0b0d14;
+      --panel-bg: #141824;
+      --panel-border: #252b3d;
+      --text-main: #f4f6fb;
+      --text-muted: #8e98b2;
+      --accent: #ff6a00;
+      --accent-glow: rgba(255, 106, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #171c2c 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    body.shake {
+      animation: screenShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 4px, 0); }
+      40%, 60% { transform: translate3d(8px, -2px, 0); }
+    }
+
+    header {
+      width: 100%;
+      max-width: 1050px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 14px 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+    }
+
+    .title-group h1 {
+      font-size: 1.6rem;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff, #ffb380, #ff6a00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .version-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: #22283a;
+      color: #ffb380;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #1b2030;
+      border: 1px solid var(--panel-border);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .stat-pill span {
+      font-weight: 700;
+      color: #ffb380;
+    }
+
+    .update-banner {
+      width: 100%;
+      max-width: 1050px;
+      background: rgba(255, 106, 0, 0.12);
+      border: 1px solid rgba(255, 106, 0, 0.4);
+      color: #ffd6b8;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .main-grid {
+      width: 100%;
+      max-width: 1050px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage {
+      align-items: center;
+      text-align: center;
+      justify-content: space-between;
+      min-height: 450px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .aura-bg {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      filter: blur(45px);
+      opacity: 0.35;
+      pointer-events: none;
+      transition: background 0.4s ease, opacity 0.4s ease;
+    }
+
+    .durag-viewport {
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      z-index: 2;
+      transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .durag-viewport.rolling {
+      animation: pulseRoll 0.14s infinite alternate;
+    }
+
+    @keyframes pulseRoll {
+      from { transform: scale(0.92) rotate(-3deg); }
+      to { transform: scale(1.06) rotate(3deg); }
+    }
+
+    .pull-info {
+      z-index: 2;
+      margin-bottom: 16px;
+    }
+
+    .rarity-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      background: #252b3d;
+    }
+
+    .pull-name {
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    .pull-odds {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 18px;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-spin {
+      flex: 2;
+      background: linear-gradient(135deg, #ff7b1c, #e64a00);
+      color: white;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-spin:hover:not(:disabled) { filter: brightness(1.1); }
+
+    .btn-auto {
+      flex: 1;
+      background: #23293b;
+      color: var(--text-main);
+      border: 1px solid var(--panel-border);
+    }
+
+    .btn-auto.active {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-upgrade {
+      width: 100%;
+      background: #1b2131;
+      color: #ffd6b8;
+      border: 1px solid #333c54;
+      font-size: 0.9rem;
+      padding: 10px;
+    }
+
+    .btn-upgrade:hover:not(:disabled) {
+      background: #242c42;
+    }
+
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .inv-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .craft-rule {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .inventory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .inv-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #191e2d;
+      border: 1px solid var(--panel-border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      gap: 10px;
+    }
+
+    .inv-item.locked {
+      opacity: 0.45;
+    }
+
+    .inv-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .inv-details h4 {
+      font-size: 0.98rem;
+      margin-bottom: 2px;
+    }
+
+    .inv-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .inv-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      background: #10141f;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .btn-craft {
+      background: #2a3249;
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-craft.ready {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+
+    .btn-equip {
+      background: #222738;
+      color: #cbd5e1;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .mythic-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255,115,0,0.55) 0%, rgba(0,0,0,0.85) 100%);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .mythic-flash.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .mythic-flash h1 {
+      font-size: 2.6rem;
+      color: #ff8800;
+      text-shadow: 0 0 25px #ff5500;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1 id="ui-title">DURAG RNG <span class="version-badge" id="ui-version">v1.0</span></h1>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">Total Spins: <span id="stat-spins">0</span></div>
+      <div class="stat-pill">Luck Boost: <span id="stat-luck">1.0x</span></div>
+      <div class="stat-pill">Discovered: <span id="stat-discovered">0/0</span></div>
+    </div>
+  </header>
+
+  <div class="update-banner" id="update-banner">
+    <span id="ui-update-notes">Update v1.0: Every color added! Mythic Orange is the ultimate rare pull.</span>
+    <button style="background:none;color:#ffd6b8;padding:0 6px;font-size:0.85rem;" onclick="document.getElementById('update-banner').style.display='none'">X</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="card stage">
+      <div class="aura-bg" id="aura-bg"></div>
+
+      <div class="durag-viewport" id="durag-viewport"></div>
+
+      <div class="pull-info">
+        <div class="rarity-tag" id="pull-rarity">READY TO SPIN</div>
+        <div class="pull-name" id="pull-name">Spin for your first Durag</div>
+        <div class="pull-odds" id="pull-odds">Every color available — Orange is Mythic Rare</div>
+      </div>
+
+      <div class="controls">
+        <div class="btn-row">
+          <button class="btn-spin" id="btn-spin">SPIN DURAG</button>
+          <button class="btn-auto" id="btn-auto">Auto: OFF</button>
+        </div>
+        <button class="btn-upgrade" id="btn-upgrade">Upgrade Wave Brush Luck (Cost: 15 Spins)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="inv-header">
+        <h2>Collection & Crafting</h2>
+        <span class="craft-rule" id="craft-rule-label">Fuse 5 duplicates -> Next Tier</span>
+      </div>
+      <div class="inventory-list" id="inventory-list"></div>
+    </div>
+  </div>
+
+  <div class="mythic-flash" id="mythic-flash" onclick="this.classList.remove('show')">
+    <h1>MYTHIC PULL!</h1>
+    <p style="font-size:1.3rem;margin-bottom:20px;">You unlocked the ultra-rare <strong>MYTHIC ORANGE DURAG</strong>!</p>
+    <button class="btn-spin" style="flex:none;padding:12px 28px;">CLAIM & FLEX</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GAME_CONFIG — EDIT THIS SECTION ANYTIME TO ADD UPDATES & NEW DURAGS!
+    // =========================================================================
+    const GAME_CONFIG = {
+      gameTitle: "DURAG RNG",
+      version: "v1.0",
+      updateNotes: "LIVE UPDATE: Every color added! Craft 5 duplicates up to the ultra-rare Mythic Orange Durag.",
+      craftCost: 5,
+      spinDurationMs: 650,
+
+      durags: [
+        { id: "black",   name: "Classic Black",     rarity: "Common",    weight: 450, color: "#1c1f26", highlight: "#3b4252", fabric: "Silky" },
+        { id: "white",   name: "Crisp White",       rarity: "Common",    weight: 350, color: "#e5e9f0", highlight: "#ffffff", fabric: "Silky" },
+        { id: "grey",    name: "Storm Grey",        rarity: "Common",    weight: 280, color: "#64748b", highlight: "#94a3b8", fabric: "Cotton" },
+        { id: "brown",   name: "Mocha Brown",       rarity: "Uncommon",  weight: 180, color: "#6b4226", highlight: "#8c5835", fabric: "Velvet" },
+        { id: "navy",    name: "Midnight Navy",     rarity: "Uncommon",  weight: 150, color: "#1e3a8a", highlight: "#3b82f6", fabric: "Silky" },
+        { id: "blue",    name: "Royal Blue",        rarity: "Rare",      weight: 100, color: "#2563eb", highlight: "#60a5fa", fabric: "Satin" },
+        { id: "cyan",    name: "Ice Cyan",          rarity: "Rare",      weight: 80,  color: "#06b6d4", highlight: "#67e8f9", fabric: "Silky" },
+        { id: "green",   name: "Emerald Green",     rarity: "Rare",      weight: 65,  color: "#16a34a", highlight: "#4ade80", fabric: "Velvet" },
+        { id: "red",     name: "Crimson Red",       rarity: "Epic",      weight: 40,  color: "#dc2626", highlight: "#f87171", fabric: "Velvet" },
+        { id: "pink",    name: "Bubblegum Pink",    rarity: "Epic",      weight: 30,  color: "#ec4899", highlight: "#f472b6", fabric: "Satin" },
+        { id: "purple",  name: "Royal Purple",      rarity: "Legendary", weight: 18,  color: "#7c3aed", highlight: "#a78bfa", fabric: "Velvet" },
+        { id: "yellow",  name: "24K Gold Yellow",   rarity: "Legendary", weight: 10,  color: "#eab308", highlight: "#fef08a", fabric: "24K Silk" },
+        { id: "orange",  name: "MYTHIC ORANGE",     rarity: "Mythic",    weight: 1,   color: "#ff6600", highlight: "#ffb366", fabric: "Solar Aura", isMythic: true }
+      ]
+    };
+
+    const RARITY_COLORS = {
+      Common: "#64748b",
+      Uncommon: "#10b981",
+      Rare: "#3b82f6",
+      Epic: "#ec4899",
+      Legendary: "#eab308",
+      Mythic: "#ff6600"
+    };
+
+    const SAVE_KEY = "durag_rng_save_v1";
+    let state = {
+      spins: 0,
+      luckLevel: 1,
+      inventory: {},
+      equippedId: "black"
+    };
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) { console.warn("Could not load save:", e); }
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn("Could not save:", e); }
+    }
+
+    function createDuragSVG(durag, size = 210) {
+      const uid = durag.id + "_" + Math.random().toString(36).slice(2, 7);
+      const glowFilter = durag.isMythic
+        ? `filter: drop-shadow(0 0 18px ${durag.color});`
+        : `filter: drop-shadow(0 10px 14px rgba(0,0,0,0.55));`;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 220 220" style="${glowFilter}">
+          <defs>
+            <radialGradient id="dome_${uid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${durag.highlight}" />
+              <stop offset="55%" stop-color="${durag.color}" />
+              <stop offset="100%" stop-color="#090b10" />
+            </radialGradient>
+            <linearGradient id="tail_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${durag.color}" />
+              <stop offset="50%" stop-color="${durag.highlight}" />
+              <stop offset="100%" stop-color="#0d1017" />
+            </linearGradient>
+          </defs>
+
+          <path d="M138 118 Q185 135 196 198 Q168 188 152 152 Q144 185 128 205 Q116 172 122 128 Z"
+                fill="url(#tail_${uid})" opacity="0.95" />
+          <path d="M148 114 Q198 122 208 182 Q188 175 166 140 Z"
+                fill="${durag.highlight}" opacity="0.35" />
+
+          <path d="M36 115 C36 58, 154 58, 154 115 C154 128, 134 134, 95 134 C56 134, 36 128, 36 115 Z"
+                fill="url(#dome_${uid})" />
+
+          <path d="M52 72 Q92 58 136 70" stroke="${durag.highlight}" stroke-width="3" fill="none" opacity="0.32" stroke-linecap="round" />
+          <path d="M46 88 Q92 74 146 86" stroke="${durag.highlight}" stroke-width="2.5" fill="none" opacity="0.25" stroke-linecap="round" />
+
+          <ellipse cx="156" cy="116" rx="13" ry="10" fill="${durag.highlight}" />
+          <ellipse cx="156" cy="116" rx="9" ry="7" fill="${durag.color}" />
+        </svg>
+      `;
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(freq, type = "sine", duration = 0.08, vol = 0.12) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playMythicFanfare() {
+      const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, "triangle", 0.35, 0.2), idx * 75);
+      });
+    }
+
+    let isSpinning = false;
+    let autoSpinInterval = null;
+
+    function getLuckMultiplier() {
+      return 1 + (state.luckLevel - 1) * 0.25;
+    }
+
+    function getUpgradeCost() {
+      return Math.floor(15 * Math.pow(1.65, state.luckLevel - 1));
+    }
+
+    function rollDurag() {
+      const luck = getLuckMultiplier();
+      const weightedPool = GAME_CONFIG.durags.map((d, index) => {
+        const rarityBoost = index === 0 ? 1 : Math.pow(luck, 0.65);
+        return { durag: d, effectiveWeight: d.weight * rarityBoost };
+      });
+
+      const totalWeight = weightedPool.reduce((sum, item) => sum + item.effectiveWeight, 0);
+      let rand = Math.random() * totalWeight;
+
+      for (const item of weightedPool) {
+        if (rand < item.effectiveWeight) {
+          return { durag: item.durag, chancePct: ((item.effectiveWeight / totalWeight) * 100) };
+        }
+        rand -= item.effectiveWeight;
+      }
+      return { durag: GAME_CONFIG.durags[0], chancePct: 50 };
+    }
+
+    function triggerSpin() {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      const btnSpin = document.getElementById("btn-spin");
+      const viewport = document.getElementById("durag-viewport");
+      btnSpin.disabled = true;
+      viewport.classList.add("rolling");
+
+      let tick = 0;
+      const cycleTimer = setInterval(() => {
+        const preview = GAME_CONFIG.durags[tick % GAME_CONFIG.durags.length];
+        viewport.innerHTML = createDuragSVG(preview, 210);
+        playTone(220 + (tick % 6) * 45, "sine", 0.05, 0.06);
+        tick++;
+      }, 65);
+
+      setTimeout(() => {
+        clearInterval(cycleTimer);
+        viewport.classList.remove("rolling");
+
+        const { durag, chancePct } = rollDurag();
+        state.spins += 1;
+        state.inventory[durag.id] = (state.inventory[durag.id] || 0) + 1;
+        state.equippedId = durag.id;
+
+        displayDurag(durag, chancePct);
+
+        if (durag.isMythic) {
+          document.body.classList.remove("shake");
+          void document.body.offsetWidth;
+          document.body.classList.add("shake");
+          document.getElementById("mythic-flash").classList.add("show");
+          playMythicFanfare();
+          if (autoSpinInterval) toggleAutoSpin();
+        } else {
+          playTone(440, "triangle", 0.14, 0.14);
+        }
+
+        saveGame();
+        updateUI();
+        isSpinning = false;
+        btnSpin.disabled = false;
+      }, GAME_CONFIG.spinDurationMs);
+    }
+
+    function displayDurag(durag, chancePct = null) {
+      const viewport = document.getElementById("durag-viewport");
+      const aura = document.getElementById("aura-bg");
+      const rarityEl = document.getElementById("pull-rarity");
+      const nameEl = document.getElementById("pull-name");
+      const oddsEl = document.getElementById("pull-odds");
+
+      viewport.innerHTML = createDuragSVG(durag, 220);
+      aura.style.background = durag.color;
+      aura.style.opacity = durag.isMythic ? "0.7" : "0.35";
+
+      rarityEl.textContent = `${durag.rarity} - ${durag.fabric}`;
+      rarityEl.style.background = RARITY_COLORS[durag.rarity] || "#334155";
+      rarityEl.style.color = durag.rarity === "Legendary" ? "#000" : "#fff";
+
+      nameEl.textContent = durag.name;
+      nameEl.style.color = durag.isMythic ? "#ff8800" : "#ffffff";
+
+      if (chancePct !== null) {
+        const oneIn = Math.max(1, Math.round(100 / chancePct));
+        oddsEl.textContent = `Drop Odds: ~1 in ${oneIn.toLocaleString()} (${chancePct.toFixed(2)}%)`;
+      } else {
+        oddsEl.textContent = `Currently Equipped`;
+      }
+    }
+
+    function craftNextTier(index) {
+      const current = GAME_CONFIG.durags[index];
+      const next = GAME_CONFIG.durags[index + 1];
+      if (!current || !next) return;
+
+      const owned = state.inventory[current.id] || 0;
+      if (owned >= GAME_CONFIG.craftCost) {
+        state.inventory[current.id] -= GAME_CONFIG.craftCost;
+        state.inventory[next.id] = (state.inventory[next.id] || 0) + 1;
+        state.equippedId = next.id;
+        displayDurag(next);
+        playTone(587.33, "triangle", 0.2, 0.16);
+
+        if (next.isMythic) {
+          document.getElementById("mythic-flash").classList.add("show");
+          playMythicFanfare();
+        }
+
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function equipDurag(id) {
+      const durag = GAME_CONFIG.durags.find(d => d.id === id);
+      if (durag && (state.inventory[id] || 0) > 0) {
+        state.equippedId = id;
+        displayDurag(durag);
+        saveGame();
+      }
+    }
+
+    function toggleAutoSpin() {
+      const btn = document.getElementById("btn-auto");
+      if (autoSpinInterval) {
+        clearInterval(autoSpinInterval);
+        autoSpinInterval = null;
+        btn.textContent = "Auto: OFF";
+        btn.classList.remove("active");
+      } else {
+        btn.textContent = "Auto: ON";
+        btn.classList.add("active");
+        triggerSpin();
+        autoSpinInterval = setInterval(() => {
+          if (!isSpinning) triggerSpin();
+        }, GAME_CONFIG.spinDurationMs + 250);
+      }
+    }
+
+    function buyLuckUpgrade() {
+      const cost = getUpgradeCost();
+      if (state.spins >= cost) {
+        state.spins -= cost;
+        state.luckLevel += 1;
+        playTone(660, "sine", 0.2, 0.16);
+        saveGame();
+        updateUI();
+      }
+    }
+
+    function updateUI() {
+      document.getElementById("ui-title").innerHTML =
+        `${GAME_CONFIG.gameTitle} <span class="version-badge">${GAME_CONFIG.version}</span>`;
+      document.getElementById("ui-update-notes").textContent = GAME_CONFIG.updateNotes;
+      document.getElementById("craft-rule-label").textContent =
+        `Fuse ${GAME_CONFIG.craftCost} duplicates -> Next Tier`;
+
+      document.getElementById("stat-spins").textContent = state.spins.toLocaleString();
+      document.getElementById("stat-luck").textContent = `${getLuckMultiplier().toFixed(2)}x`;
+
+      const discoveredCount = GAME_CONFIG.durags.filter(d => (state.inventory[d.id] || 0) > 0).length;
+      document.getElementById("stat-discovered").textContent = `${discoveredCount}/${GAME_CONFIG.durags.length}`;
+
+      const upgradeBtn = document.getElementById("btn-upgrade");
+      const cost = getUpgradeCost();
+      upgradeBtn.textContent = `Upgrade Wave Brush Luck Lv.${state.luckLevel + 1} (Cost: ${cost} Spins)`;
+      upgradeBtn.disabled = state.spins < cost;
+
+      const list = document.getElementById("inventory-list");
+      list.innerHTML = "";
+
+      GAME_CONFIG.durags.forEach((durag, idx) => {
+        const count = state.inventory[durag.id] || 0;
+        const nextDurag = GAME_CONFIG.durags[idx + 1];
+        const canCraft = nextDurag && count >= GAME_CONFIG.craftCost;
+
+        const row = document.createElement("div");
+        row.className = `inv-item ${count === 0 ? "locked" : ""}`;
+
+        row.innerHTML = `
+          <div class="inv-left">
+            <div class="mini-icon">${createDuragSVG(durag, 42)}</div>
+            <div class="inv-details">
+              <h4 style="color:${durag.isMythic ? '#ff8800' : '#fff'}">${durag.name}</h4>
+              <div class="inv-sub">${durag.rarity} - ${durag.fabric}</div>
+            </div>
+          </div>
+          <div class="inv-actions">
+            <div class="count-badge">x${count}</div>
+            ${count > 0 ? `<button class="btn-equip" onclick="equipDurag('${durag.id}')">Wear</button>` : ""}
+            ${nextDurag ? `
+              <button class="btn-craft ${canCraft ? "ready" : ""}"
+                      ${canCraft ? "" : "disabled"}
+                      onclick="craftNextTier(${idx})">
+                Craft ${nextDurag.name.split(" ")[0]} (${GAME_CONFIG.craftCost})
+              </button>
+            ` : `<span style="font-size:0.75rem;color:#ff8800;font-weight:700;">MAX TIER</span>`}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    loadGame();
+    const initialDurag = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
+    displayDurag(initialDurag);
+    updateUI();
+
+    document.getElementById("btn-spin").addEventListener("click", triggerSpin);
+    document.getElementById("btn-auto").addEventListener("click", toggleAutoSpin);
+    document.getElementById("btn-upgrade").addEventListener("click", buyLuckUpgrade);
+  </script>
+</body>
+</html>
