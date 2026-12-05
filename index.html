@@ -602,6 +602,12 @@
           <button class="btn-auto" id="btn-auto">Auto: OFF</button>
         </div>
         <button class="btn-flex" id="btn-flex">📋 Copy Shareable Flex Card</button>
+                <div style="display:flex;gap:6px;margin-top:4px;">
+          <input type="text" id="gift-redeem-input" placeholder="Paste Admin Gift Code..."
+                 style="flex:1;background:#10141f;border:1px solid #252b3d;color:#fff;padding:8px 12px;border-radius:10px;font-size:0.85rem;" />
+          <button class="btn-sm btn-craft ready" style="padding:8px 14px;" onclick="redeemAdminGift()">Claim Gift</button>
+        </div>
+
       </div>
     </div>
 
@@ -670,6 +676,49 @@
         <button class="btn-auto" style="flex:1;padding:11px;font-size:0.95rem;" onclick="copyFlexText()">📋 Copy Text</button>
       </div>
       <button style="margin-top:10px;background:none;color:#94a3b8;font-size:0.85rem;padding:4px;" onclick="document.getElementById('flex-modal').style.display='none'">Close</button>
+    </div>
+  </div>
+  <!-- Secret Admin Trigger (Bottom-Left Corner) -->
+  <button onclick="openAdminAuth()" title="Admin"
+          style="position:fixed;bottom:10px;left:10px;opacity:0.18;background:#1e293b;color:#94a3b8;padding:5px 9px;font-size:0.75rem;border-radius:8px;z-index:900;">
+    ⚙️
+  </button>
+
+  <!-- Admin Panel Modal -->
+  <div id="admin-modal" onclick="if(event.target===this)this.style.display='none'"
+       style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:1005;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#141824;border:2px solid #ef4444;border-radius:18px;padding:22px;max-width:440px;width:100%;box-shadow:0 0 40px rgba(239,68,68,0.4);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="color:#f87171;letter-spacing:1px;">🛡️ OWNER ADMIN PANEL</h3>
+        <button style="background:none;color:#94a3b8;padding:0 6px;" onclick="document.getElementById('admin-modal').style.display='none'">✕</button>
+      </div>
+
+      <!-- Give Yourself Stuff -->
+      <div style="background:#191e2d;border:1px solid #252b3d;border-radius:12px;padding:12px;margin-bottom:14px;">
+        <h4 style="font-size:0.9rem;color:#ffb380;margin-bottom:8px;">👑 Give Yourself Rewards</h4>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <select id="admin-durag-select" style="flex:1;background:#10141f;color:#fff;border:1px solid #334155;padding:8px;border-radius:8px;"></select>
+          <button class="btn-sm btn-craft ready" onclick="adminGiveDurag()">+1 Durag</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm btn-sell" onclick="adminGiveCash(10000)">+$10K Cash</button>
+          <button class="btn-sm btn-sell" onclick="adminGiveCash(1000000)">+$1M Cash</button>
+          <button class="btn-sm btn-auto" onclick="adminUnlockAll()">Unlock ALL Durags</button>
+        </div>
+      </div>
+
+      <!-- Generate Gift Code for Players -->
+      <div style="background:#191e2d;border:1px solid #252b3d;border-radius:12px;padding:12px;">
+        <h4 style="font-size:0.9rem;color:#34d399;margin-bottom:6px;">🎁 Generate Gift Code for Someone</h4>
+        <p style="font-size:0.76rem;color:#94a3b8;margin-bottom:8px;">Pick a durag above + cash amount, then send the generated Gift Code to any player!</p>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input type="number" id="admin-gift-cash" value="5000" placeholder="Cash amount"
+                 style="width:120px;background:#10141f;color:#fff;border:1px solid #334155;padding:8px;border-radius:8px;" />
+          <button class="btn-sm btn-spin" style="flex:1;padding:8px;" onclick="adminCreateGiftCode()">Generate & Copy Gift Code</button>
+        </div>
+        <input type="text" id="admin-generated-code" readonly placeholder="Gift code appears here..."
+               style="width:100%;background:#0b0d14;color:#fde047;border:1px dashed #fbbf24;padding:8px;border-radius:8px;font-family:monospace;font-size:0.85rem;text-align:center;" />
+      </div>
     </div>
   </div>
 
@@ -1478,6 +1527,106 @@
     document.getElementById("btn-spin").addEventListener("click", triggerSpin);
     document.getElementById("btn-auto").addEventListener("click", toggleAutoSpin);
    document.getElementById("btn-flex").addEventListener("click", openFlexCard);
+        // =========================================================================
+    // 🛡️ OWNER ADMIN PANEL & ENCODED GIFT SYSTEM
+    // =========================================================================
+    const ADMIN_PASSWORD = "ARCHYI2026"; // <-- Change this to your secret password!
+
+    function openAdminAuth() {
+      const pass = prompt("Enter Owner Admin Password:");
+      if (pass === ADMIN_PASSWORD) {
+        const select = document.getElementById("admin-durag-select");
+        select.innerHTML = GAME_CONFIG.durags.map(d => `<option value="${d.id}">${d.name} (${d.rarity})</option>`).join("");
+        document.getElementById("admin-modal").style.display = "flex";
+      } else if (pass !== null) {
+        showToast("❌ Wrong Admin Password!");
+      }
+    }
+
+    function adminGiveDurag() {
+      const id = document.getElementById("admin-durag-select").value;
+      const durag = GAME_CONFIG.durags.find(d => d.id === id);
+      if (!durag) return;
+      state.inventory[id] = (state.inventory[id] || 0) + 1;
+      state.equippedId = id;
+      displayDurag(durag);
+      saveGame();
+      updateUI();
+      showToast(`👑 Gave yourself: ${durag.name}!`);
+    }
+
+    function adminGiveCash(amount) {
+      state.cash += amount;
+      saveGame();
+      updateUI();
+      showToast(`💰 Added +$${amount.toLocaleString()} Wave Cash!`);
+    }
+
+    function adminUnlockAll() {
+      GAME_CONFIG.durags.forEach(d => {
+        state.inventory[d.id] = (state.inventory[d.id] || 0) + 1;
+      });
+      saveGame();
+      updateUI();
+      showToast("👑 Unlocked EVERY durag in the game!");
+    }
+
+    function adminCreateGiftCode() {
+      const duragId = document.getElementById("admin-durag-select").value;
+      const cash = Math.max(0, parseInt(document.getElementById("admin-gift-cash").value) || 0);
+      const nonce = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const payload = JSON.stringify({ d: duragId, c: cash, n: nonce });
+      const code = "GIFT-" + btoa(payload);
+
+      const box = document.getElementById("admin-generated-code");
+      box.value = code;
+      navigator.clipboard.writeText(code).catch(() => {});
+      showToast("🎁 Gift Code generated & copied! Send it to a player!");
+    }
+
+    function redeemAdminGift() {
+      const input = document.getElementById("gift-redeem-input");
+      const raw = input.value.trim();
+      if (!raw.startsWith("GIFT-")) {
+        showToast("❌ Invalid Gift Code!");
+        return;
+      }
+
+      if (!state.redeemedCodes) state.redeemedCodes = [];
+      if (state.redeemedCodes.includes(raw)) {
+        showToast("❌ You already claimed this Gift Code!");
+        return;
+      }
+
+      try {
+        const data = JSON.parse(atob(raw.slice(5)));
+        state.redeemedCodes.push(raw);
+
+        let rewardMsg = "🎁 Claimed Admin Gift:";
+        if (data.c && data.c > 0) {
+          state.cash += data.c;
+          rewardMsg += ` +$${data.c.toLocaleString()}`;
+        }
+        if (data.d) {
+          const durag = GAME_CONFIG.durags.find(x => x.id === data.d);
+          if (durag) {
+            state.inventory[durag.id] = (state.inventory[durag.id] || 0) + 1;
+            state.equippedId = durag.id;
+            displayDurag(durag);
+            rewardMsg += ` & ${durag.name}!`;
+          }
+        }
+
+        input.value = "";
+        playMythicFanfare();
+        saveGame();
+        updateUI();
+        showToast(rewardMsg);
+      } catch (e) {
+        showToast("❌ Corrupted Gift Code!");
+      }
+    }
+
   </script>
 </body>
 </html>
