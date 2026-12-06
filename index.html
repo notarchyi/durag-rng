@@ -582,8 +582,11 @@
 </button>
     </div>
       <!-- Live Global Pull Ticker -->
-  <div id="global-pull-bar"
-       style="width:100%;max-width:1100px;background:linear-gradient(90deg,rgba(249,115,22,0.16),rgba(168,85,247,0.22),rgba(249,115,22,0.16));border:1px solid rgba(251,146,60,0.45);border-radius:12px;padding:8px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:0.84rem;font-weight:800;color:#fde047;text-align:center;">
+    <!-- Server-Wide Luck Rain Live Event Banner -->
+  <div id="luck-rain-banner"
+       style="display:none;width:100%;max-width:1100px;background:linear-gradient(90deg,#7e22ce,#ec4899,#eab308);color:#fff;border:2px solid #fde047;border-radius:12px;padding:10px 16px;margin-bottom:12px;text-align:center;font-weight:900;font-size:0.95rem;letter-spacing:0.6px;box-shadow:0 0 28px rgba(236,72,153,0.65);animation:pulseMythic 1s infinite alternate;">
+    ⚡ OWNER LIVE EVENT: 10X SERVER-WIDE LUCK RAIN ACTIVE! (<span id="luck-rain-timer">5:00</span> left) ⚡
+  </div>
     <span>📡 LIVE GLOBAL PULLS:</span>
     <span id="global-pull-text" style="color:#fff;">Waiting for a rare pull (Legendary+)...</span>
   </div>
@@ -782,6 +785,10 @@
           <button class="btn-sm btn-sell" onclick="adminGiveCash(10000)">+$10K Cash</button>
           <button class="btn-sm btn-sell" onclick="adminGiveCash(1000000)">+$1M Cash</button>
           <button class="btn-sm btn-auto" onclick="adminUnlockAll()">Unlock ALL Durags</button>
+                    <button onclick="triggerServerLuckRain(10, 5)"
+                  style="width:100%;background:linear-gradient(135deg,#9333ea,#ec4899);color:#fff;border:1px solid #fde047;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 0 15px rgba(236,72,153,0.4);">
+            🌧️ Trigger 10x Server Luck Rain (5 Mins)
+          </button>
         </div>
       </div>
 
@@ -1254,13 +1261,18 @@
       return { level: 0, title: "🧢 Fresh (Base)", next: 25, bonus: 1.00, color: "#94a3b8" };
     }
 
+        let serverLuckMult = 1;
+    let serverLuckExpiresAt = 0;
+
     function getLuckMultiplier() {
       let mult = 1 + (state.luckLevel - 1) * 0.25;
       mult *= getMasteryInfo(state.equippedId).bonus;
       if (waveBoostSpins > 0) mult *= waveBoostMult;
       if (Date.now() < santaBoostEnd) mult *= 2;
+      if (Date.now() < serverLuckExpiresAt) mult *= serverLuckMult;
       return mult;
     }
+
 
 
     function getSpinDuration() {
@@ -2355,6 +2367,68 @@ try {
     }
 
     updateMasteryUI();
+    // =========================================================================
+    // 🌧️ SERVER-WIDE LUCK RAIN (OWNER LIVE EVENT TRIGGER)
+    // =========================================================================
+    async function triggerServerLuckRain(mult = 10, minutes = 5) {
+      if (!db) {
+        showToast("⚠️ Cloud database still connecting!");
+        return;
+      }
+      const expiresAt = Date.now() + minutes * 60 * 1000;
+      const { error } = await db
+        .from("global_events")
+        .update({ multiplier: mult, expires_at: expiresAt, triggered_by: currentUsername || "Owner" })
+        .eq("id", 1);
+
+      if (error) {
+        showToast("❌ Could not start Luck Rain—check Supabase global_events table!");
+        return;
+      }
+
+      serverLuckMult = mult;
+      serverLuckExpiresAt = expiresAt;
+      updateLuckRainUI();
+      updateUI();
+      playTone(880, "triangle", 0.35, 0.25);
+      showToast(`🌧️ ${mult}X SERVER LUCK RAIN STARTED FOR ${minutes} MINUTES!`);
+    }
+
+    async function syncServerLuckRain() {
+      if (!db) return;
+      const { data } = await db
+        .from("global_events")
+        .select("multiplier, expires_at")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (data) {
+        serverLuckMult = Number(data.multiplier) || 1;
+        serverLuckExpiresAt = Number(data.expires_at) || 0;
+        updateLuckRainUI();
+      }
+    }
+
+    function updateLuckRainUI() {
+      const banner = document.getElementById("luck-rain-banner");
+      const timerEl = document.getElementById("luck-rain-timer");
+      if (!banner || !timerEl) return;
+
+      const remainingMs = serverLuckExpiresAt - Date.now();
+      if (remainingMs > 0 && serverLuckMult > 1) {
+        const totalSecs = Math.ceil(remainingMs / 1000);
+        const mins = Math.floor(totalSecs / 60);
+        const secs = String(totalSecs % 60).padStart(2, "0");
+        banner.style.display = "block";
+        banner.innerHTML = `⚡ OWNER LIVE EVENT: ${serverLuckMult}X SERVER-WIDE LUCK RAIN ACTIVE! (<span id="luck-rain-timer">${mins}:${secs}</span> left) ⚡`;
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
+    setTimeout(syncServerLuckRain, 1500);
+    setInterval(syncServerLuckRain, 5000);
+    setInterval(updateLuckRainUI, 1000);
 
   </script>
 </body>
