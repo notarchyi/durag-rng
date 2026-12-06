@@ -1232,7 +1232,7 @@
      waveBoostSpins -= 1;
      updateWaveBoostUI();
    }
-   if (state.spins % 20 === 0 && !waveCheckReady && waveBoostSpins === 0) {
+   if (state.spins % 500 === 0 && !waveCheckReady && waveBoostSpins === 0) {
      waveCheckReady = true;
      document.getElementById("btn-wave-check").style.display = "block";
      showToast("🪥 360 WAVE CHECK READY! Tap the blue button!");
