@@ -695,6 +695,26 @@
             <p>Automatically fuses 5 duplicates into the next tier up right after you spin.</p>
           </div>
           <button class="btn-buy" id="buy-autocraft" onclick="buyUpgrade('autocraft')">$250</button>
+                  <!-- 1-of-1 Custom Durag Commission -->
+        <div style="margin-top:16px;background:linear-gradient(145deg,#1e142e,#141824);border:1px solid #facc15;border-radius:14px;padding:16px;box-shadow:0 0 22px rgba(250,204,21,0.18);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h4 style="color:#fde047;font-size:1rem;margin:0;">🎨 1-of-1 Custom Durag Commission</h4>
+            <span style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid #facc15;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;">1 OF 1</span>
+          </div>
+          <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;">
+            Design your own unrollable <strong>1-of-1 Durag</strong> added permanently to the game ONLY for your Cloud Account!
+          </p>
+          <input type="text" id="custom-durag-name" placeholder="1. Desired Durag Name (e.g. archyi's 24K Drip)"
+                 style="width:100%;background:#10141f;border:1px solid #334155;color:#fff;padding:9px 11px;border-radius:8px;margin-bottom:8px;font-size:0.82rem;" />
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;font-size:0.8rem;color:#cbd5e1;">
+            <label style="display:flex;align-items:center;gap:6px;">Main Color: <input type="color" id="custom-durag-color" value="#ec4899" /></label>
+            <label style="display:flex;align-items:center;gap:6px;">Waves/Accent: <input type="color" id="custom-durag-accent" value="#facc15" /></label>
+          </div>
+          <button onclick="openCustomDuragCheckout('1.00')"
+                  style="width:100%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;box-shadow:0 0 14px rgba(34,197,94,0.35);">
+            💵 Order 1-of-1 Custom Durag ($1 via Cash App)
+          </button>
+        </div>
         </div>
       </div>
       <!-- Tab 4: Send / Trade -->
@@ -2429,6 +2449,39 @@ try {
     setTimeout(syncServerLuckRain, 1500);
     setInterval(syncServerLuckRain, 5000);
     setInterval(updateLuckRainUI, 1000);
+    // =========================================================================
+    // 🎨 1-OF-1 CUSTOM DURAG COMMISSION ($zerostartyn/1)
+    // =========================================================================
+    const OWNER_CASHAPP_URL = "https://cash.app";
+
+    function openCustomDuragCheckout(priceUsd) {
+      if (!currentUsername) {
+        showToast("⚠️ Sign In or Create a Cloud Account first so we know where to send your Custom Durag!");
+        openAuthModal();
+        return;
+      }
+      const dName = document.getElementById("custom-durag-name").value.trim();
+      const mainCol = document.getElementById("custom-durag-color").value;
+      const accCol = document.getElementById("custom-durag-accent").value;
+
+      if (!dName) {
+        showToast("❌ Enter a name for your Custom Durag first!");
+        return;
+      }
+
+      const orderNote = `User: ${currentUsername} | Custom Durag: "${dName}" (${mainCol}/${accCol})`;
+      if (navigator.clipboard) navigator.clipboard.writeText(orderNote).catch(() => {});
+
+      const ok = confirm(
+        `🎨 1-OF-1 CUSTOM DURAG ($${priceUsd} USD)\n\n` +
+        `Your Order Note (copied to clipboard!):\n${orderNote}\n\n` +
+        `Click OK to open Cash App ($zerostartyn), send $${priceUsd}, and paste that exact note into the "For" box!`
+      );
+
+      if (ok) {
+        window.open(OWNER_CASHAPP_URL, "_blank", "noopener");
+      }
+    }
 
   </script>
 </body>
