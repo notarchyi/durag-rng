@@ -2446,7 +2446,7 @@ try {
     setTimeout(syncServerLuckRain, 1500);
     setInterval(syncServerLuckRain, 5000);
     setInterval(updateLuckRainUI, 1000);
-       // =========================================================================
+          // =========================================================================
     // 💳 ON-SITE PAYPAL & CARD CHECKOUT FOR 1-OF-1 CUSTOM DURAG ($1.00)
     // =========================================================================
     (function loadPayPalCheckout() {
@@ -2458,9 +2458,10 @@ try {
         paypal.Buttons({
           style: { layout: "vertical", color: "gold", shape: "rect", label: "pay", height: 40 },
           onClick: function (data, actions) {
-            if (!currentUsername) {
+            const buyer = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username);
+            if (!buyer) {
               showToast("⚠️ Sign In or Create a Cloud Account first!");
-              openAuthModal();
+              if (typeof openAuthModal === "function") openAuthModal();
               return actions.reject();
             }
             const dName = document.getElementById("custom-durag-name").value.trim();
@@ -2471,23 +2472,25 @@ try {
             return actions.resolve();
           },
           createOrder: function (data, actions) {
-            const dName = document.getElementById("custom-durag-name").value.trim();
+            const buyer = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username) || "Player";
+            const dName = document.getElementById("custom-durag-name").value.trim() || "Custom Durag";
             return actions.order.create({
               purchase_units: [{
-                description: `1-of-1 Custom Durag: ${dName} (User: ${currentUsername})`,
+                description: ("1-of-1 Durag: " + dName + " (" + buyer + ")").slice(0, 120),
                 amount: { value: "1.00" }
               }]
             });
           },
           onApprove: async function (data, actions) {
             const details = await actions.order.capture();
+            const buyer = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username) || "Player";
             const dName = document.getElementById("custom-durag-name").value.trim();
             const mainCol = document.getElementById("custom-durag-color").value;
             const accCol = document.getElementById("custom-durag-accent").value;
 
             if (db) {
               await db.from("custom_orders").insert([{
-                username: currentUsername,
+                username: buyer,
                 durag_name: dName,
                 main_color: mainCol,
                 accent_color: accCol,
@@ -2498,11 +2501,16 @@ try {
             document.getElementById("custom-durag-name").value = "";
             playTone(880, "triangle", 0.35, 0.25);
             showToast(`🎉 PAID! Your 1-of-1 Custom Durag "${dName}" order was saved!`);
+          },
+          onError: function (err) {
+            console.error("PayPal Checkout Error:", err);
+            showToast("⚠️ PayPal popup closed or hit an error—check console.");
           }
         }).render("#paypal-custom-durag-btn");
       };
       document.head.appendChild(sdk);
     })();
+
 
 
   </script>
