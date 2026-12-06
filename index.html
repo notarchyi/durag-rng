@@ -695,24 +695,24 @@
             <p>Automatically fuses 5 duplicates into the next tier up right after you spin.</p>
           </div>
           <button class="btn-buy" id="buy-autocraft" onclick="buyUpgrade('autocraft')">$250</button>
-                  <!-- 1-of-1 Custom Durag Commission -->
+                          <!-- Custom Durag Forge (Wave Cash) -->
         <div style="margin-top:16px;background:linear-gradient(145deg,#1e142e,#141824);border:1px solid #facc15;border-radius:14px;padding:16px;box-shadow:0 0 22px rgba(250,204,21,0.18);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <h4 style="color:#fde047;font-size:1rem;margin:0;">🎨 1-of-1 Custom Durag Commission</h4>
-            <span style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid #facc15;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;">1 OF 1</span>
+            <h4 style="color:#fde047;font-size:1rem;margin:0;">🎨 Custom Durag Forge</h4>
+            <span style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid #facc15;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;">WAVE CASH</span>
           </div>
           <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;">
-            Design your own unrollable <strong>1-of-1 Durag</strong> added permanently to the game ONLY for your Cloud Account!
+            Design and forge your own custom-named, custom-colored <strong>Mythic Durag</strong> instantly using Wave Cash!
           </p>
-          <input type="text" id="custom-durag-name" placeholder="1. Desired Durag Name (e.g. archyi's 24K Drip)"
+          <input type="text" id="custom-durag-name" maxlength="26" placeholder="1. Desired Durag Name (e.g. 24K Wave God)"
                  style="width:100%;background:#10141f;border:1px solid #334155;color:#fff;padding:9px 11px;border-radius:8px;margin-bottom:8px;font-size:0.82rem;" />
           <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;font-size:0.8rem;color:#cbd5e1;">
             <label style="display:flex;align-items:center;gap:6px;">Main Color: <input type="color" id="custom-durag-color" value="#ec4899" /></label>
             <label style="display:flex;align-items:center;gap:6px;">Waves/Accent: <input type="color" id="custom-durag-accent" value="#facc15" /></label>
           </div>
-                    <button onclick="submitCashAppCustomOrder()"
-                  style="width:100%;background:linear-gradient(135deg,#00d632,#00a827);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;box-shadow:0 0 14px rgba(0,214,50,0.35);">
-            💲 Create Custom Durag Order ($1.00)
+          <button onclick="forgeWaveCashCustomDurag(50000000)"
+                  style="width:100%;background:linear-gradient(135deg,#eab308,#ca8a04);color:#000;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;box-shadow:0 0 14px rgba(250,204,21,0.35);">
+            💵 Forge Custom Durag ($50M Wave Cash)
           </button>
         </div>
         </div>
@@ -2449,17 +2449,20 @@ try {
     setTimeout(syncServerLuckRain, 1500);
     setInterval(syncServerLuckRain, 5000);
     setInterval(updateLuckRainUI, 1000);
-            // =========================================================================
-    // 💲 ON-SITE CUSTOM DURAG ORDER + CASH APP MODAL ($zerostartyn)
+             // =========================================================================
+    // 🎨 CUSTOM DURAG FORGE (INSTANT WAVE CASH UNLOCK)
     // =========================================================================
-    async function submitCashAppCustomOrder() {
-      const buyer = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username);
-      if (!buyer) {
-        showToast("⚠️ Sign In or Create a Cloud Account first!");
-        if (typeof openAuthModal === "function") openAuthModal();
-        return;
-      }
+    function loadSavedCustomDurags() {
+      if (!state.customDurags || !Array.isArray(state.customDurags)) return;
+      state.customDurags.forEach(cd => {
+        if (!GAME_CONFIG.durags.some(d => d.id === cd.id)) {
+          GAME_CONFIG.durags.push(cd);
+        }
+      });
+    }
+    loadSavedCustomDurags();
 
+    function forgeWaveCashCustomDurag(cost = 50000000) {
       const dName = document.getElementById("custom-durag-name").value.trim();
       const mainCol = document.getElementById("custom-durag-color").value;
       const accCol = document.getElementById("custom-durag-accent").value;
@@ -2468,60 +2471,41 @@ try {
         showToast("❌ Enter a name for your Custom Durag first!");
         return;
       }
-
-      const orderCode = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-      if (db) {
-        await db.from("custom_orders").insert([{
-          username: buyer,
-          durag_name: dName,
-          main_color: mainCol,
-          accent_color: accCol,
-          paypal_order_id: orderCode,
-          status: "pending_cashapp"
-        }]);
+      if ((state.cash || 0) < cost) {
+        showToast(`❌ Need $${formatNum ? formatNum(cost) : cost.toLocaleString()} Wave Cash to forge a Custom Durag!`);
+        return;
       }
 
-      const noteText = `${orderCode} | ${buyer} | ${dName}`;
-      if (navigator.clipboard) navigator.clipboard.writeText(noteText).catch(() => {});
+      state.cash -= cost;
+      const newId = "custom_" + Date.now();
+      const customObj = {
+        id: newId,
+        name: dName,
+        rarity: "Mythic",
+        weight: 0,
+        odds: "CUSTOM FORGED",
+        sellValue: Math.floor(cost * 0.25),
+        color: mainCol,
+        accent: accCol,
+        pattern: "waves",
+        isMythic: true,
+        unrollable: true
+      };
 
-      let modal = document.getElementById("cashapp-order-modal");
-      if (!modal) {
-        modal = document.createElement("div");
-        modal.id = "cashapp-order-modal";
-        modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
-        document.body.appendChild(modal);
-      }
+      if (!state.customDurags) state.customDurags = [];
+      state.customDurags.push(customObj);
+      GAME_CONFIG.durags.push(customObj);
 
-      const payUrl = "https://cash." + "app/$zerostartyn/1";
-      const qrSrc = "https://qrserver.com" + encodeURIComponent(payUrl);
-
-      modal.style.display = "flex";
-      modal.innerHTML = `
-        <div style="background:#141824;border:2px solid #00d632;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center;color:#fff;box-shadow:0 0 30px rgba(0,214,50,0.35);">
-          <h3 style="color:#00d632;margin:0 0 6px;">💲 Complete $1.00 Order</h3>
-          <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:12px;">
-            Order <strong>${orderCode}</strong> saved for <strong>${buyer}</strong>!<br/>
-            Scan the QR or tap below to send <strong>$1.00</strong> via Cash App.
-          </p>
-          <img src="${qrSrc}" alt="Cash App QR" style="background:#fff;padding:8px;border-radius:12px;margin:0 auto 10px;display:block;" />
-          <div style="background:#0f131f;border:1px solid #334155;border-radius:8px;padding:8px;font-size:0.76rem;color:#fde047;margin-bottom:12px;">
-            Note copied to clipboard:<br/><strong>${noteText}</strong>
-          </div>
-          <a href="${payUrl}" target="_blank" rel="noopener"
-             style="display:block;width:100%;background:#00d632;color:#000;text-decoration:none;padding:11px;border-radius:10px;font-weight:900;margin-bottom:8px;">
-            Open Cash App ($1.00)
-          </a>
-          <button onclick="document.getElementById('cashapp-order-modal').style.display='none'"
-                  style="width:100%;background:#1e293b;color:#cbd5e1;border:none;padding:9px;border-radius:10px;font-weight:700;cursor:pointer;">
-            Close Window
-          </button>
-        </div>
-      `;
+      state.inventory[newId] = 1;
+      state.equippedId = newId;
 
       document.getElementById("custom-durag-name").value = "";
-      playTone(660, "triangle", 0.25, 0.2);
+      displayDurag(customObj);
+      saveGame();
+      updateUI();
+      playTone(780, "triangle", 0.35, 0.25);
+      showToast(`🎨 FORGED & EQUIPPED "${dName}"!`);
     }
-
 
 
   </script>
