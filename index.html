@@ -1575,11 +1575,15 @@ try {
       const nameEl = document.getElementById("pull-name");
       const oddsEl = document.getElementById("pull-odds");
 
-      viewport.innerHTML = createDuragSVG(durag, 215);
+             if (chancePct !== null) {
+        viewport.innerHTML = createDuragSVG(durag, 215);
+      } else {
+        renderFullCharacterOutfit();
+      }
       aura.style.background = durag.color;
       aura.style.opacity = durag.isMythic ? "0.7" : "0.35";
 
-      rarityEl.textContent = `${durag.rarity} • ${durag.fabric}`;
+      rarityEl.textContent = `${durag.rarity} • ${durag.fabric || durag.category || "Satin"}`;
       rarityEl.style.background = RARITY_COLORS[durag.rarity] || "#334155";
       rarityEl.style.color = durag.rarity === "Legendary" ? "#000" : "#fff";
 
@@ -1588,6 +1592,36 @@ try {
 
       if (chancePct !== null) {
         const oneIn = Math.max(1, Math.round(100 / chancePct));
+        lastPullOddsText = `1 in ${oneIn.toLocaleString()} (${chancePct.toFixed(2)}%)`;
+        oddsEl.textContent = `Drop Odds: ~${lastPullOddsText}`;
+      } else {
+        oddsEl.textContent = `Currently Equipped • Sells for $${durag.sellValue}`;
+      }
+    }
+
+    function renderFullCharacterOutfit() {
+      const vp = document.getElementById("durag-viewport");
+      if (!vp) return;
+
+      const headItem = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || GAME_CONFIG.durags[0];
+      const shirtItem = state.equippedShirtId ? GAME_CONFIG.durags.find(d => d.id === state.equippedShirtId) : null;
+
+      const headSvg = headItem ? createDuragSVG(headItem, 165) : "";
+      const shirtSvg = shirtItem ? createDuragSVG(shirtItem, 195) : "";
+
+      vp.innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
+          <div style="z-index:2;margin-bottom:${shirtItem ? "-26px" : "0"};filter:drop-shadow(0 6px 14px rgba(0,0,0,0.6));">
+            ${headSvg}
+          </div>
+          ${shirtItem ? `
+            <div style="z-index:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.65));">
+              ${shirtSvg}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
         lastPullOddsText = `1 in ${oneIn.toLocaleString()} (${chancePct.toFixed(2)}%)`;
         oddsEl.textContent = `Drop Odds: ~${lastPullOddsText}`;
       } else {
@@ -1649,13 +1683,21 @@ try {
       }
     }
 
-    function equipDurag(id) {
-      const durag = GAME_CONFIG.durags.find(d => d.id === id);
-      if (durag && (state.inventory[id] || 0) > 0) {
+       function equipDurag(id) {
+      const item = GAME_CONFIG.durags.find(d => d.id === id);
+      if (!item || (state.inventory[id] || 0) <= 0) return;
+
+      if (item.category === "Shirt" || item.pattern === "shirt") {
+        state.equippedShirtId = (state.equippedShirtId === id) ? null : id;
+        showToast(state.equippedShirtId ? `👕 Equipped ${item.name} on character!` : `👕 Took off ${item.name}`);
+      } else {
         state.equippedId = id;
-        displayDurag(durag);
-        saveGame();
+        showToast(`👑 Equipped ${item.name} on head!`);
       }
+
+      displayDurag(item);
+      saveGame();
+      updateUI();
     }
 
     function buyUpgrade(type) {
