@@ -710,10 +710,7 @@
             <label style="display:flex;align-items:center;gap:6px;">Main Color: <input type="color" id="custom-durag-color" value="#ec4899" /></label>
             <label style="display:flex;align-items:center;gap:6px;">Waves/Accent: <input type="color" id="custom-durag-accent" value="#facc15" /></label>
           </div>
-          <button onclick="openCustomDuragCheckout('1.00')"
-                  style="width:100%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;box-shadow:0 0 14px rgba(34,197,94,0.35);">
-            💵 Order 1-of-1 Custom Durag ($1 via Cash App)
-          </button>
+                   <div id="paypal-custom-durag-btn" style="margin-top:6px;"></div>
         </div>
         </div>
       </div>
@@ -2449,39 +2446,64 @@ try {
     setTimeout(syncServerLuckRain, 1500);
     setInterval(syncServerLuckRain, 5000);
     setInterval(updateLuckRainUI, 1000);
+       // =========================================================================
+    // 💳 ON-SITE PAYPAL & CARD CHECKOUT FOR 1-OF-1 CUSTOM DURAG ($1.00)
     // =========================================================================
-    // 🎨 1-OF-1 CUSTOM DURAG COMMISSION ($zerostartyn/1)
-    // =========================================================================
-    const OWNER_CASHAPP_URL = "https://cash.app";
+    (function loadPayPalCheckout() {
+      const clientId = "BAAtw6ua4VlOeVj018D6VyJc8NhxuhmT1eSu944B8UtJhXmOOYemiJhdIcs8ioLunBJ6ntO_-ecR63mZSA";
+      const sdk = document.createElement("script");
+      sdk.src = "https://www.paypal." + "com/sdk/js?client-id=" + clientId + "&currency=USD";
+      sdk.onload = function () {
+        if (!window.paypal || !document.getElementById("paypal-custom-durag-btn")) return;
+        paypal.Buttons({
+          style: { layout: "vertical", color: "gold", shape: "rect", label: "pay", height: 40 },
+          onClick: function (data, actions) {
+            if (!currentUsername) {
+              showToast("⚠️ Sign In or Create a Cloud Account first!");
+              openAuthModal();
+              return actions.reject();
+            }
+            const dName = document.getElementById("custom-durag-name").value.trim();
+            if (!dName) {
+              showToast("❌ Enter a name for your Custom Durag first!");
+              return actions.reject();
+            }
+            return actions.resolve();
+          },
+          createOrder: function (data, actions) {
+            const dName = document.getElementById("custom-durag-name").value.trim();
+            return actions.order.create({
+              purchase_units: [{
+                description: `1-of-1 Custom Durag: ${dName} (User: ${currentUsername})`,
+                amount: { value: "1.00" }
+              }]
+            });
+          },
+          onApprove: async function (data, actions) {
+            const details = await actions.order.capture();
+            const dName = document.getElementById("custom-durag-name").value.trim();
+            const mainCol = document.getElementById("custom-durag-color").value;
+            const accCol = document.getElementById("custom-durag-accent").value;
 
-    function openCustomDuragCheckout(priceUsd) {
-      if (!currentUsername) {
-        showToast("⚠️ Sign In or Create a Cloud Account first so we know where to send your Custom Durag!");
-        openAuthModal();
-        return;
-      }
-      const dName = document.getElementById("custom-durag-name").value.trim();
-      const mainCol = document.getElementById("custom-durag-color").value;
-      const accCol = document.getElementById("custom-durag-accent").value;
+            if (db) {
+              await db.from("custom_orders").insert([{
+                username: currentUsername,
+                durag_name: dName,
+                main_color: mainCol,
+                accent_color: accCol,
+                paypal_order_id: details.id
+              }]);
+            }
 
-      if (!dName) {
-        showToast("❌ Enter a name for your Custom Durag first!");
-        return;
-      }
+            document.getElementById("custom-durag-name").value = "";
+            playTone(880, "triangle", 0.35, 0.25);
+            showToast(`🎉 PAID! Your 1-of-1 Custom Durag "${dName}" order was saved!`);
+          }
+        }).render("#paypal-custom-durag-btn");
+      };
+      document.head.appendChild(sdk);
+    })();
 
-      const orderNote = `User: ${currentUsername} | Custom Durag: "${dName}" (${mainCol}/${accCol})`;
-      if (navigator.clipboard) navigator.clipboard.writeText(orderNote).catch(() => {});
-
-      const ok = confirm(
-        `🎨 1-OF-1 CUSTOM DURAG ($${priceUsd} USD)\n\n` +
-        `Your Order Note (copied to clipboard!):\n${orderNote}\n\n` +
-        `Click OK to open Cash App ($zerostartyn), send $${priceUsd}, and paste that exact note into the "For" box!`
-      );
-
-      if (ok) {
-        window.open(OWNER_CASHAPP_URL, "_blank", "noopener");
-      }
-    }
 
   </script>
 </body>
