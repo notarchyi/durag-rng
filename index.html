@@ -1292,14 +1292,17 @@
      showToast("🪥 360 WAVE CHECK READY! Tap the blue button!");
    }
 
-        state.inventory[durag.id] = (state.inventory[durag.id] || 0) + 1;
-        state.equippedId = durag.id;
+                state.inventory[durag.id] = (state.inventory[durag.id] || 0) + 1;
 
         runAutoCraft();
-        displayDurag(durag, chancePct);
-     if (["Legendary", "Mythic", "Secret", "Divine"].includes(durag.rarity)) {
-       broadcastGlobalPull(durag);
-     }
+        const equippedObj = GAME_CONFIG.durags.find(d => d.id === state.equippedId) || durag;
+        displayDurag(equippedObj);
+        if (durag.rarity !== "Common" && durag.rarity !== "Uncommon") {
+          showToast(`🎲 Pulled ${durag.name} (${durag.rarity})!`);
+        }
+        if (["Legendary", "Mythic", "Secret", "Divine"].includes(durag.rarity)) {
+          broadcastGlobalPull(durag);
+        }
 
         if (durag.isMythic) {
           document.body.classList.remove("shake");
