@@ -1867,6 +1867,13 @@
       }
       return 0;
     }
+    function formatShortCash(n) {
+      if (!n || n < 1e6) return "$" + Math.floor(n || 0).toLocaleString();
+      const suffixes = ["", "", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+      const tier = Math.min(suffixes.length - 1, Math.floor(Math.log10(n) / 3));
+      const scaled = n / Math.pow(10, tier * 3);
+      return "$" + scaled.toFixed(2) + suffixes[tier];
+    }
 
        async function loadLeaderboard(mode = "spins") {
       currentLbMode = mode;
@@ -1921,22 +1928,22 @@
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
         const rarityColor = RARITY_COLORS[p.rarestDurag.rarity] || "#94a3b8";
 
-        let rightStat = "";
+               let rightStat = "";
         if (mode === "spins") {
-          rightStat = `<span style="font-weight:800;color:#ffb380;">${p.spins.toLocaleString()} Spins</span>`;
+          rightStat = `<span style="font-weight:800;color:#ffb380;white-space:nowrap;">${p.spins.toLocaleString()} Spins</span>`;
         } else if (mode === "cash") {
-          rightStat = `<span style="font-weight:800;color:#4ade80;">$${p.cash.toLocaleString()}</span>`;
+          rightStat = `<span style="font-weight:800;color:#4ade80;white-space:nowrap;">${formatShortCash(p.cash)}</span>`;
         } else {
-          rightStat = `<span style="font-weight:800;color:${rarityColor};">${p.rarestDurag.name}</span>`;
+          rightStat = `<span style="font-weight:800;color:${rarityColor};white-space:nowrap;">${p.rarestDurag.name}</span>`;
         }
 
         return `
-          <div style="display:flex;justify-content:space-between;align-items:center;background:#191e2d;border:1px solid var(--panel-border);padding:10px 14px;border-radius:10px;">
-            <div style="display:flex;align-items:center;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:#191e2d;border:1px solid var(--panel-border);padding:10px 14px;border-radius:10px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
               <span style="font-weight:900;min-width:28px;">${medal}</span>
-              <div>
+              <div style="min-width:0;">
                 <div style="font-weight:800;color:#fff;font-size:0.92rem;">${p.username}</div>
-                <div style="font-size:0.74rem;color:var(--text-muted);">Best: ${p.rarestDurag.name} • $${p.cash.toLocaleString()}</div>
+                <div style="font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Best: ${p.rarestDurag.name} • ${formatShortCash(p.cash)}</div>
               </div>
             </div>
             <div>${rightStat}</div>
