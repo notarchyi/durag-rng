@@ -604,6 +604,13 @@
           <button class="btn-spin" id="btn-spin">SPIN DURAG</button>
           <button class="btn-auto" id="btn-auto">Auto: OFF</button>
         </div>
+                <button id="btn-wave-check" onclick="openWaveCheck()"
+                style="display:none;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;padding:12px;border-radius:12px;font-weight:900;letter-spacing:0.5px;box-shadow:0 0 20px rgba(14,165,233,0.55);animation:pulseMythic 1s infinite alternate;">
+          🪥 360 WAVE CHECK READY! (Tap for up to 3x Luck!)
+        </button>
+        <div id="wave-boost-badge" style="display:none;background:rgba(14,165,233,0.18);border:1px solid #38bdf8;color:#7dd3fc;padding:7px 12px;border-radius:10px;font-size:0.82rem;font-weight:800;text-align:center;">
+          🌊 Silky Compression Active: 2.0x Luck (5 spins left)
+        </div>
         <button class="btn-flex" id="btn-flex">📋 Copy Shareable Flex Card</button>
                 <div style="display:flex;gap:6px;margin-top:4px;">
           <input type="text" id="gift-redeem-input" placeholder="Paste Admin Gift Code..."
@@ -780,6 +787,29 @@
     <button style="margin-top:10px;background:none;color:#94a3b8;font-size:0.85rem;" onclick="document.getElementById('account-modal').style.display='none'">Close</button>
   </div>
 </div>
+  <!-- 360 Wave Check Mini-Game Modal -->
+  <div id="wave-modal"
+       style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:1007;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#141824;border:2px solid #38bdf8;border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.4);">
+      <h3 style="color:#7dd3fc;letter-spacing:1px;margin-bottom:6px;">🪥 360 WAVE CHECK SESSION</h3>
+      <p style="font-size:0.82rem;color:#94a3b8;margin-bottom:14px;">Swipe or tap rapidly on the brush pad for 8 seconds to lay your waves!</p>
+
+      <div style="font-size:1.4rem;font-weight:900;color:#fde047;margin-bottom:10px;" id="wave-timer">⏱️ 8.0s</div>
+
+      <!-- Brush Pad -->
+      <div id="wave-brush-pad" onpointermove="brushStroke(event)" onpointerdown="brushStroke(event)"
+           style="height:150px;background:radial-gradient(circle,#1e293b,#0f172a);border:2px dashed #38bdf8;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;user-select:none;touch-action:none;margin-bottom:14px;">
+        <div style="font-size:2.6rem;margin-bottom:6px;">🪮</div>
+        <div style="font-weight:800;color:#fff;font-size:0.95rem;">SWIPE / TAP HERE FAST!</div>
+        <div style="font-size:0.8rem;color:#38bdf8;margin-top:4px;" id="wave-strokes-text">Strokes: 0</div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div style="width:100%;height:12px;background:#0f172a;border-radius:999px;overflow:hidden;border:1px solid #334155;">
+        <div id="wave-progress-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width 0.1s;"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast">Copied Flex Card to clipboard!</div>
 
@@ -1118,8 +1148,10 @@
     let autoSpinInterval = null;
 
     function getLuckMultiplier() {
-      return 1 + (state.luckLevel - 1) * 0.25;
-    }
+   const base = 1 + (state.upgrades.pomade - 1) * 0.25;
+   return waveBoostSpins > 0 ? base * waveBoostMult : base;
+ }
+
 
     function getSpinDuration() {
       return Math.max(120, Math.round(GAME_CONFIG.baseSpinMs * Math.pow(0.85, state.brushLevel - 1)));
@@ -1191,6 +1223,16 @@
 
         const { durag, chancePct } = rollDurag();
         state.spins += 1;
+           if (waveBoostSpins > 0) {
+     waveBoostSpins -= 1;
+     updateWaveBoostUI();
+   }
+   if (state.spins % 20 === 0 && !waveCheckReady && waveBoostSpins === 0) {
+     waveCheckReady = true;
+     document.getElementById("btn-wave-check").style.display = "block";
+     showToast("🪥 360 WAVE CHECK READY! Tap the blue button!");
+   }
+
         state.inventory[durag.id] = (state.inventory[durag.id] || 0) + 1;
         state.equippedId = durag.id;
 
@@ -1955,6 +1997,77 @@
       document.getElementById("trade-target-user").value = "";
       playTone(780, "triangle", 0.25, 0.18);
       showToast(`🤝 Sent ${durag.name} to ${targetUser}!`);
+    }
+    // =========================================================================
+    // 🪥 360 WAVE CHECK BRUSH MINI-GAME
+    // =========================================================================
+    let waveCheckReady = false;
+    let waveBoostMult = 1;
+    let waveBoostSpins = 0;
+    let waveStrokes = 0;
+    let lastStrokeTime = 0;
+
+    function updateWaveBoostUI() {
+      const badge = document.getElementById("wave-boost-badge");
+      if (!badge) return;
+      if (waveBoostSpins > 0) {
+        badge.style.display = "block";
+        badge.textContent = `🌊 Silky Compression: ${waveBoostMult.toFixed(1)}x Luck (${waveBoostSpins} spins left)`;
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    function openWaveCheck() {
+      waveCheckReady = false;
+      waveStrokes = 0;
+      document.getElementById("btn-wave-check").style.display = "none";
+      document.getElementById("wave-strokes-text").textContent = "Strokes: 0";
+      document.getElementById("wave-progress-fill").style.width = "0%";
+      document.getElementById("wave-modal").style.display = "flex";
+
+      let timeLeft = 8.0;
+      const timerEl = document.getElementById("wave-timer");
+      timerEl.textContent = `⏱️ ${timeLeft.toFixed(1)}s`;
+
+      const interval = setInterval(() => {
+        timeLeft -= 0.1;
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          finishWaveCheck();
+        } else {
+          timerEl.textContent = `⏱️ ${timeLeft.toFixed(1)}s`;
+        }
+      }, 100);
+    }
+
+    function brushStroke(e) {
+      if (e.type === "pointermove" && e.buttons === 0 && e.pointerType === "mouse") return;
+      const now = Date.now();
+      if (now - lastStrokeTime < 55) return; // Prevents instant glitching
+      lastStrokeTime = now;
+
+      waveStrokes += 1;
+      document.getElementById("wave-strokes-text").textContent = `Strokes: ${waveStrokes}`;
+      const pct = Math.min(100, Math.round((waveStrokes / 60) * 100));
+      document.getElementById("wave-progress-fill").style.width = pct + "%";
+      playTone(320 + waveStrokes * 5, "sine", 0.04, 0.08);
+    }
+
+    function finishWaveCheck() {
+      document.getElementById("wave-modal").style.display = "none";
+      if (waveStrokes >= 55) {
+        waveBoostMult = 3.0;
+      } else if (waveStrokes >= 30) {
+        waveBoostMult = 2.0;
+      } else {
+        waveBoostMult = 1.5;
+      }
+      waveBoostSpins = 5;
+      updateWaveBoostUI();
+      updateUI();
+      playMythicFanfare();
+      showToast(`🌊 ELITE WAVES! ${waveBoostMult.toFixed(1)}x Luck active for 5 spins!`);
     }
 
   </script>
