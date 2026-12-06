@@ -877,20 +877,82 @@
         { id: "orange",  name: "MYTHIC ORANGE",     rarity: "Mythic",    weight: 1,   sellValue: 2500,color: "#ff6600", highlight: "#ffb366", fabric: "Solar Aura", isMythic: true },
                 { id: "sour_patch", name: "SOUR PATCH KIDS",   rarity: "Secret",    weight: 0.25, sellValue: 25000, color: "#22c55e", highlight: "#facc15", fabric: "Sour Sugar",   pattern: "sourpatch", isMythic: true },
         { id: "shiny_god",  name: "SHINY CHROME GOD",  rarity: "Divine",    weight: 0.1,  sellValue: 75000, color: "#e2e8f0", highlight: "#ffffff", fabric: "Mirror Chrome", pattern: "shiny",     isMythic: true }
+              {
+        id: "frosted_gingerbread",
+        name: "Frosted Gingerbread",
+        rarity: "Epic",
+        weight: 154,
+        odds: "1 in 65",
+        value: 350,
+        color: "#b45309",
+        accent: "#ffffff",
+        pattern: "gingerbread"
+      },
+      {
+        id: "designer_monogram",
+        name: "Designer Monogram Velvet",
+        rarity: "Mythic",
+        weight: 5.5,
+        odds: "1 in 1,800",
+        value: 4200,
+        color: "#7f1d1d",
+        accent: "#fbbf24",
+        pattern: "monogram",
+        isMythic: true
+      },
+      {
+        id: "pink_durag_moron",
+        name: "pink durag a moron",
+        rarity: "Secret",
+        weight: 0.85,
+        odds: "1 in 12,000",
+        value: 35000,
+        color: "#ec4899",
+        accent: "#fbcfe8",
+        pattern: "diamonds",
+        isMythic: true
+      },
+      {
+        id: "abose_durag",
+        name: "Abose durag",
+        rarity: "Divine",
+        weight: 0.28,
+        odds: "1 in 35,000",
+        value: 110000,
+        color: "#10b981",
+        accent: "#a855f7",
+        pattern: "aurora",
+        isMythic: true
+      },
+      {
+        id: "moron_durag",
+        name: "Moron durag",
+        rarity: "Transcendent",
+        weight: 0.1,
+        odds: "1 in 100,000",
+        value: 250000,
+        color: "#311042",
+        accent: "#f43f5e",
+        pattern: "galaxy",
+        isMythic: true
+      }
+
 
       ]
     };
 
     const RARITY_COLORS = {
-      Common: "#64748b",
-      Uncommon: "#10b981",
-      Rare: "#3b82f6",
-      Epic: "#ec4899",
-      Legendary: "#eab308",
-      Mythic: "#ff6600",
-      Secret: "#22c55e",
-      Divine: "#f8fafc",
-    };
+  Common: "#94a3b8",
+  Uncommon: "#4ade80",
+  Rare: "#38bdf8",
+  Epic: "#c084fc",
+  Legendary: "#facc15",
+  Mythic: "#f97316",
+  Secret: "#ec4899",
+  Divine: "#22d3ee",
+  Transcendent: "#f43f5e"
+};
+
 
     // =========================================================================
     // 💾 SAVE DATA & STATE (Backward compatible with v1.0)
@@ -1300,9 +1362,10 @@ try {
         if (durag.rarity !== "Common" && durag.rarity !== "Uncommon") {
           showToast(`🎲 Pulled ${durag.name} (${durag.rarity})!`);
         }
-        if (["Legendary", "Mythic", "Secret", "Divine"].includes(durag.rarity)) {
-          broadcastGlobalPull(durag);
-        }
+        if (["Legendary", "Mythic", "Secret", "Divine", "Transcendent"].includes(durag.rarity)) {
+  broadcastGlobalPull(durag);
+}
+
 
         if (durag.isMythic) {
           document.body.classList.remove("shake");
