@@ -576,6 +576,12 @@
   👤 Guest (Sign In / Save)
 </button>
     </div>
+      <!-- Live Global Pull Ticker -->
+  <div id="global-pull-bar"
+       style="width:100%;max-width:1100px;background:linear-gradient(90deg,rgba(249,115,22,0.16),rgba(168,85,247,0.22),rgba(249,115,22,0.16));border:1px solid rgba(251,146,60,0.45);border-radius:12px;padding:8px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:0.84rem;font-weight:800;color:#fde047;text-align:center;">
+    <span>📡 LIVE GLOBAL PULLS:</span>
+    <span id="global-pull-text" style="color:#fff;">Waiting for a rare pull (Legendary+)...</span>
+  </div>
   </header>
   <div class="xmas-bar">
     <span>🎄 CHRISTMAS EVENT LIVE! Limited Holiday Durags & Festive Snow!</span>
@@ -1261,6 +1267,9 @@
 
         runAutoCraft();
         displayDurag(durag, chancePct);
+     if (["Legendary", "Mythic", "Secret", "Divine"].includes(durag.rarity)) {
+       broadcastGlobalPull(durag);
+     }
 
         if (durag.isMythic) {
           document.body.classList.remove("shake");
@@ -2170,6 +2179,51 @@
 
     updateSantaGiftUI();
     setInterval(updateSantaGiftUI, 30000);
+    // =========================================================================
+    // 📡 LIVE GLOBAL PULL FEED ("JUST PULLED!")
+    // =========================================================================
+    let lastShownPullId = 0;
+
+    async function broadcastGlobalPull(durag) {
+      if (!db) return;
+      const playerName = currentUsername || "A Guest";
+      await db.from("global_pulls").insert([{
+        username: playerName,
+        durag_name: durag.name,
+        rarity: durag.rarity,
+        odds: durag.odds || ""
+      }]);
+      fetchLatestGlobalPull();
+    }
+
+    async function fetchLatestGlobalPull() {
+      if (!db) return;
+      const { data, error } = await db
+        .from("global_pulls")
+        .select("*")
+        .order("id", { ascending: false })
+        .limit(1);
+
+      if (error || !data || data.length === 0) return;
+      const latest = data[0];
+      const textEl = document.getElementById("global-pull-text");
+      const barEl = document.getElementById("global-pull-bar");
+      if (!textEl || !barEl) return;
+
+      const color = RARITY_COLORS[latest.rarity] || "#fde047";
+      const oddsTag = latest.odds ? ` (${latest.odds})` : "";
+      textEl.innerHTML = `<span style="color:#38bdf8;">${latest.username}</span> just pulled <span style="color:${color};text-transform:uppercase;">${latest.durag_name}</span>${oddsTag}!`;
+
+      if (lastShownPullId !== 0 && latest.id !== lastShownPullId) {
+        barEl.style.boxShadow = `0 0 24px ${color}`;
+        setTimeout(() => { barEl.style.boxShadow = "none"; }, 3000);
+      }
+      lastShownPullId = latest.id;
+    }
+
+    // Check for new global pulls every 4 seconds
+    setTimeout(fetchLatestGlobalPull, 1500);
+    setInterval(fetchLatestGlobalPull, 4000);
 
   </script>
 </body>
