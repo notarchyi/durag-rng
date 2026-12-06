@@ -924,17 +924,18 @@
         pattern: "aurora",
         isMythic: true
       },
-      {
+            {
         id: "moron_durag",
         name: "Moron durag",
         rarity: "Transcendent",
-        weight: 0.1,
-        odds: "1 in 100,000",
+        weight: 0,
+        odds: "OWNER ONLY",
         sellValue: 250000,
         color: "#311042",
         accent: "#f43f5e",
         pattern: "galaxy",
-        isMythic: true
+        isMythic: true,
+        unrollable: true
       }
 
       ]
@@ -1279,7 +1280,7 @@
 
     function rollDurag() {
       const luck = getLuckMultiplier();
-      const weightedPool = GAME_CONFIG.durags.map((d, index) => {
+      const weightedPool = GAME_CONFIG.durags.filter(d => !d.unrollable).map((d, index) => {
         const rarityBoost = index === 0 ? 1 : Math.pow(luck, 0.65);
         return { durag: d, effectiveWeight: d.weight * rarityBoost };
       });
@@ -1301,7 +1302,8 @@
       for (let i = 0; i < GAME_CONFIG.durags.length - 1; i++) {
         const curr = GAME_CONFIG.durags[i];
         const next = GAME_CONFIG.durags[i + 1];
-        while ((state.inventory[curr.id] || 0) >= GAME_CONFIG.craftCost) {
+            if (next.unrollable) continue;
+     while ((state.inventory[curr.id] || 0) >= GAME_CONFIG.craftCost) {
           state.inventory[curr.id] -= GAME_CONFIG.craftCost;
           state.inventory[next.id] = (state.inventory[next.id] || 0) + 1;
         }
@@ -1452,7 +1454,7 @@ try {
     function craftNextTier(index) {
       const current = GAME_CONFIG.durags[index];
       const next = GAME_CONFIG.durags[index + 1];
-      if (!current || !next) return;
+      if (!current || !next || next.unrollable) return;
 
       if ((state.inventory[current.id] || 0) >= GAME_CONFIG.craftCost) {
         state.inventory[current.id] -= GAME_CONFIG.craftCost;
