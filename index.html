@@ -1275,10 +1275,11 @@
    const prevTier = getMasteryInfo(state.equippedId).level;
    state.mastery[state.equippedId] = (state.mastery[state.equippedId] || 0) + 1;
    const newInfo = getMasteryInfo(state.equippedId);
-   if (newInfo.level > prevTier) {
-     playMythicFanfare();
-     showToast(`👑 CROWN EVOLUTION! Your durag reached ${newInfo.title}!`);
-   }
+        if (newInfo.level > prevTier) {
+        playTone(660, "triangle", 0.25, 0.2);
+        showToast(`👑 CROWN EVOLUTION! Your durag reached ${newInfo.title}!`);
+      }
+
    updateMasteryUI();
 
            if (waveBoostSpins > 0) {
