@@ -1003,6 +1003,80 @@
         isMythic: true,
         unrollable: true
       }
+              ,{
+        id: "bonnet_classic_black",
+        name: "Classic Satin Bonnet",
+        category: "Bonnet",
+        rarity: "Common",
+        weight: 2800,
+        odds: "1 in 3.5",
+        sellValue: 18,
+        color: "#1e293b",
+        accent: "#94a3b8",
+        pattern: "bonnet"
+      },
+      {
+        id: "bonnet_pink_silk",
+        name: "Rose Silk Bonnet",
+        category: "Bonnet",
+        rarity: "Rare",
+        weight: 950,
+        odds: "1 in 10",
+        sellValue: 65,
+        color: "#ec4899",
+        accent: "#fbcfe8",
+        pattern: "bonnet"
+      },
+      {
+        id: "bonnet_chrome_void",
+        name: "24K Chrome Bonnet",
+        category: "Bonnet",
+        rarity: "Mythic",
+        weight: 4.5,
+        odds: "1 in 2,200",
+        sellValue: 5500,
+        color: "#09090b",
+        accent: "#facc15",
+        pattern: "bonnet",
+        isMythic: true
+      },
+      {
+        id: "shirt_white_tee",
+        name: "Crisp Heavyweight White Tee",
+        category: "Shirt",
+        rarity: "Common",
+        weight: 2800,
+        odds: "1 in 3.5",
+        sellValue: 18,
+        color: "#f8fafc",
+        accent: "#cbd5e1",
+        pattern: "shirt"
+      },
+      {
+        id: "shirt_vintage_graphic",
+        name: "Vintage Rhinestone Tee",
+        category: "Shirt",
+        rarity: "Epic",
+        weight: 140,
+        odds: "1 in 70",
+        sellValue: 400,
+        color: "#312e81",
+        accent: "#38bdf8",
+        pattern: "shirt"
+      },
+      {
+        id: "shirt_galaxy_hoodie",
+        name: "Transcendent Galaxy Tee",
+        category: "Shirt",
+        rarity: "Secret",
+        weight: 0.75,
+        odds: "1 in 13,500",
+        sellValue: 42000,
+        color: "#1e1b4b",
+        accent: "#f43f5e",
+        pattern: "shirt",
+        isMythic: true
+      }
 
       ]
     };
@@ -1057,6 +1131,38 @@
     // 🎨 3D-STYLED DURAG SVG GENERATOR
     // =========================================================================
        function createDuragSVG(durag, size = 210) {
+               if (durag.category === "Bonnet" || durag.pattern === "bonnet") {
+        return `
+          <svg viewBox="0 0 220 200" width="${size}" height="${size}" style="overflow:visible;">
+            <defs>
+              <radialGradient id="bGrad_${durag.id}" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="${durag.accent}" stop-opacity="0.85"/>
+                <stop offset="55%" stop-color="${durag.color}"/>
+                <stop offset="100%" stop-color="#05070d"/>
+              </radialGradient>
+            </defs>
+            <path d="M35,125 C20,65 65,20 110,20 C155,20 200,65 185,125 C175,142 45,142 35,125 Z"
+                  fill="url(#bGrad_${durag.id})" stroke="${durag.accent}" stroke-width="3"/>
+            <path d="M65,35 Q85,75 72,118 M110,22 Q110,72 110,118 M155,35 Q135,75 148,118"
+                  stroke="${durag.accent}" stroke-width="2" fill="none" opacity="0.45"/>
+            <rect x="38" y="116" width="144" height="22" rx="11" fill="${durag.color}" stroke="${durag.accent}" stroke-width="2.5"/>
+            <text x="110" y="131" text-anchor="middle" fill="${durag.accent}" font-size="10" font-weight="900" letter-spacing="2">SATIN BONNET</text>
+          </svg>
+        `;
+      }
+
+      if (durag.category === "Shirt" || durag.pattern === "shirt") {
+        return `
+          <svg viewBox="0 0 220 200" width="${size}" height="${size}" style="overflow:visible;">
+            <path d="M72,32 L92,24 Q110,36 128,24 L148,32 L192,64 L172,94 L152,80 L152,175 L68,175 L68,80 L48,94 L28,64 Z"
+                  fill="${durag.color}" stroke="${durag.accent}" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M90,25 Q110,44 130,25" fill="none" stroke="${durag.accent}" stroke-width="3"/>
+            <circle cx="110" cy="96" r="24" fill="none" stroke="${durag.accent}" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <text x="110" y="100" text-anchor="middle" fill="${durag.accent}" font-size="10" font-weight="900" letter-spacing="1.5">DRIP TEE</text>
+          </svg>
+        `;
+      }
+
       const uid = durag.id + "_" + Math.random().toString(36).slice(2, 7);
       const glowFilter = durag.isMythic
         ? `filter: drop-shadow(0 0 18px ${durag.color});`
