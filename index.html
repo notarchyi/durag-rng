@@ -1688,7 +1688,9 @@ try {
     // =========================================================================
     // 🖥️ RENDER UI
     // =========================================================================
-    function updateUI() {
+        function updateUI() {
+      if (state.customDurags) state.customDurags.forEach(cd => { if (!GAME_CONFIG.durags.some(d => d.id === cd.id)) GAME_CONFIG.durags.push(cd); });
+      document.getElementById("ui-title").innerHTML =
       document.getElementById("ui-title").innerHTML =
         `${GAME_CONFIG.gameTitle} <span class="version-badge">${GAME_CONFIG.version}</span>`;
       document.getElementById("ui-update-notes").textContent = GAME_CONFIG.updateNotes;
@@ -2522,7 +2524,7 @@ try {
       const { data } = await db
         .from("custom_durag_requests")
         .select("*")
-        .eq("username", buyer)
+        .ilike("username", buyer)
         .in("status", ["approved", "rejected"]);
 
       if (!data || data.length === 0) return;
@@ -2593,10 +2595,51 @@ try {
       `).join("");
     }
 
-    async function decideCustomRequest(reqId, decision) {
+        async function decideCustomRequest(reqId, decision) {
       if (!db) return;
+      const { data: req } = await db
+        .from("custom_durag_requests")
+        .select("*")
+        .eq("id", reqId)
+        .maybeSingle();
+
       await db.from("custom_durag_requests").update({ status: decision }).eq("id", reqId);
-      showToast(decision === "approved" ? "✅ Custom durag approved & queued for delivery!" : "❌ Request rejected & queued for refund!");
+
+      // Inject directly into the buyer's Cloud Account save immediately!
+      if (req && decision === "approved") {
+        const { data: acct } = await db
+          .from("player_accounts")
+          .select("save_data")
+          .ilike("username", req.username)
+          .maybeSingle();
+
+        if (acct && acct.save_data) {
+          const s = acct.save_data;
+          const newId = "custom_" + req.id;
+          const customObj = {
+            id: newId,
+            name: req.durag_name,
+            rarity: "Mythic",
+            weight: 0,
+            odds: "CUSTOM APPROVED",
+            sellValue: Math.floor(Number(req.cost || 50000000) * 0.25),
+            color: req.main_color,
+            accent: req.accent_color,
+            pattern: "waves",
+            isMythic: true,
+            unrollable: true
+          };
+          if (!s.customDurags) s.customDurags = [];
+          if (!s.customDurags.some(d => d.id === newId)) s.customDurags.push(customObj);
+          if (!s.inventory) s.inventory = {};
+          s.inventory[newId] = 1;
+          s.equippedId = newId;
+          await db.from("player_accounts").update({ save_data: s }).ilike("username", req.username);
+        }
+      }
+
+      if (typeof syncApprovedCustomDurags === "function") await syncApprovedCustomDurags();
+      showToast(decision === "approved" ? "✅ Approved & injected into player's Cloud Account!" : "❌ Request rejected & queued for refund!");
       loadAdminCustomRequests();
     }
 
