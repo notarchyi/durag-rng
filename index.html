@@ -2018,7 +2018,9 @@
       }
     }
 
-    function openWaveCheck() {
+       function openWaveCheck() {
+      isSpinning = false;
+      document.getElementById("btn-spin").disabled = false;
       waveCheckReady = false;
       waveStrokes = 0;
       document.getElementById("btn-wave-check").style.display = "none";
@@ -2054,7 +2056,9 @@
       playTone(320 + waveStrokes * 5, "sine", 0.04, 0.08);
     }
 
-    function finishWaveCheck() {
+        function finishWaveCheck() {
+      isSpinning = false;
+      document.getElementById("btn-spin").disabled = false;
       document.getElementById("wave-modal").style.display = "none";
       if (waveStrokes >= 55) {
         waveBoostMult = 3.0;
