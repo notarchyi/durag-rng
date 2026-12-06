@@ -580,6 +580,15 @@
   <div class="xmas-bar">
     <span>🎄 CHRISTMAS EVENT LIVE! Limited Holiday Durags & Festive Snow!</span>
     <span class="xmas-timer" id="xmas-countdown">Loading Christmas Countdown...</span>
+        <div style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button id="btn-santa-gift" onclick="claimSantaGift()"
+              style="background:linear-gradient(135deg,#dc2626,#16a34a);color:#fff;border:1px solid #fde047;padding:7px 14px;border-radius:999px;font-size:0.8rem;font-weight:800;cursor:pointer;box-shadow:0 0 12px rgba(250,204,21,0.35);">
+        🎁 Claim Santa's Daily Advent Gift
+      </button>
+      <span id="santa-boost-timer" style="display:none;background:rgba(22,163,74,0.25);border:1px solid #4ade80;color:#86efac;padding:5px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;">
+        🎄 2x Holiday Luck: 60s
+      </span>
+    </div>
   </div>
   <div class="update-banner" id="update-banner">
     <span id="ui-update-notes">Update v1.1: Sell duplicates for Wave Cash, shop for Wave Brushes & Pomade, and share Flex Cards!</span>
@@ -1151,6 +1160,14 @@
     let waveBoostSpins = 0;
     let waveStrokes = 0;
     let lastStrokeTime = 0;
+    let santaBoostEnd = 0;
+
+    function getLuckMultiplier() {
+      let mult = 1 + (state.luckLevel - 1) * 0.25;
+      if (waveBoostSpins > 0) mult *= waveBoostMult;
+      if (Date.now() < santaBoostEnd) mult *= 2;
+      return mult;
+    }
 
     function getLuckMultiplier() {
       const base = 1 + (state.luckLevel - 1) * 0.25;
@@ -2073,6 +2090,67 @@
       playMythicFanfare();
       showToast(`🌊 ELITE WAVES! ${waveBoostMult.toFixed(1)}x Luck active for 5 spins!`);
     }
+    // =========================================================================
+    // 🎁 SANTA'S DAILY ADVENT GIFT (24-HOUR COOLDOWN + 60s 2X LUCK)
+    // =========================================================================
+    function updateSantaGiftUI() {
+      const btn = document.getElementById("btn-santa-gift");
+      if (!btn) return;
+      const now = Date.now();
+      const cooldownMs = 24 * 60 * 60 * 1000;
+      const lastClaim = state.lastSantaClaim || 0;
+      const diff = now - lastClaim;
+
+      if (diff >= cooldownMs) {
+        btn.textContent = "🎁 Claim Santa's Daily Advent Gift!";
+        btn.style.opacity = "1";
+      } else {
+        const hrs = Math.floor((cooldownMs - diff) / (1000 * 60 * 60));
+        const mins = Math.floor(((cooldownMs - diff) % (1000 * 60 * 60)) / (1000 * 60));
+        btn.textContent = `⏳ Next Santa Gift in ${hrs}h ${mins}m`;
+        btn.style.opacity = "0.75";
+      }
+    }
+
+    function claimSantaGift() {
+      const now = Date.now();
+      const cooldownMs = 24 * 60 * 60 * 1000;
+      const lastClaim = state.lastSantaClaim || 0;
+
+      if (now - lastClaim < cooldownMs) {
+        const hrs = Math.floor((cooldownMs - (now - lastClaim)) / (1000 * 60 * 60));
+        const mins = Math.floor(((cooldownMs - (now - lastClaim)) % (1000 * 60 * 60)) / (1000 * 60));
+        showToast(`🎅 Santa's recharging! Come back in ${hrs}h ${mins}m.`);
+        return;
+      }
+
+      const bonusCash = 500 + (state.spins || 0) * 5;
+      state.cash += bonusCash;
+      state.lastSantaClaim = now;
+      santaBoostEnd = now + 60000; // 60 seconds of 2x Holiday Luck
+
+      playMythicFanfare();
+      saveGame();
+      updateUI();
+      updateSantaGiftUI();
+      showToast(`🎅 MERRY CHRISTMAS! +$${bonusCash.toLocaleString()} Cash & 60s of 2x Holiday Luck!`);
+
+      const timerEl = document.getElementById("santa-boost-timer");
+      const boostTicker = setInterval(() => {
+        const left = Math.ceil((santaBoostEnd - Date.now()) / 1000);
+        if (left <= 0) {
+          clearInterval(boostTicker);
+          if (timerEl) timerEl.style.display = "none";
+          updateUI();
+        } else if (timerEl) {
+          timerEl.style.display = "inline-block";
+          timerEl.textContent = `🎄 2x Holiday Luck: ${left}s`;
+        }
+      }, 500);
+    }
+
+    updateSantaGiftUI();
+    setInterval(updateSantaGiftUI, 30000);
 
   </script>
 </body>
