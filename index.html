@@ -805,10 +805,20 @@
           <button class="btn-sm btn-sell" onclick="adminGiveCash(10000)">+$10K Cash</button>
           <button class="btn-sm btn-sell" onclick="adminGiveCash(1000000)">+$1M Cash</button>
           <button class="btn-sm btn-auto" onclick="adminUnlockAll()">Unlock ALL Durags</button>
-                    <button onclick="triggerServerLuckRain(10, 5)"
+                             <button onclick="triggerServerLuckRain(10, 5)"
                   style="width:100%;background:linear-gradient(135deg,#9333ea,#ec4899);color:#fff;border:1px solid #fde047;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 0 15px rgba(236,72,153,0.4);">
             🌧️ Trigger 10x Server Luck Rain (5 Mins)
           </button>
+
+          <div style="margin-top:12px;background:#0f131f;border:1px solid #334155;border-radius:10px;padding:10px;width:100%;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:0.8rem;font-weight:900;color:#fde047;">🎨 Pending Custom Durag Approvals</span>
+              <button onclick="loadAdminCustomRequests()" style="background:#1e293b;color:#38bdf8;border:none;border-radius:6px;padding:3px 8px;font-size:0.72rem;font-weight:800;cursor:pointer;">Refresh</button>
+            </div>
+            <div id="admin-custom-requests-list" style="font-size:0.76rem;color:#94a3b8;max-height:170px;overflow-y:auto;">
+              Click Refresh to check pending durag requests...
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2449,8 +2459,8 @@ try {
     setTimeout(syncServerLuckRain, 1500);
     setInterval(syncServerLuckRain, 5000);
     setInterval(updateLuckRainUI, 1000);
-             // =========================================================================
-    // 🎨 CUSTOM DURAG FORGE (INSTANT WAVE CASH UNLOCK)
+                // =========================================================================
+    // 🎨 CUSTOM DURAG FORGE (WAVE CASH + OWNER APPROVAL QUEUE)
     // =========================================================================
     function loadSavedCustomDurags() {
       if (!state.customDurags || !Array.isArray(state.customDurags)) return;
@@ -2462,7 +2472,18 @@ try {
     }
     loadSavedCustomDurags();
 
-    function forgeWaveCashCustomDurag(cost = 50000000) {
+    async function forgeWaveCashCustomDurag(cost = 50000000) {
+      const buyer = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username);
+      if (!buyer) {
+        showToast("⚠️ Sign In or Create a Cloud Account first so we can deliver it once approved!");
+        if (typeof openAuthModal === "function") openAuthModal();
+        return;
+      }
+      if (!db) {
+        showToast("⚠️ Cloud database still connecting!");
+        return;
+      }
+
       const dName = document.getElementById("custom-durag-name").value.trim();
       const mainCol = document.getElementById("custom-durag-color").value;
       const accCol = document.getElementById("custom-durag-accent").value;
@@ -2472,40 +2493,115 @@ try {
         return;
       }
       if ((state.cash || 0) < cost) {
-        showToast(`❌ Need $${formatNum ? formatNum(cost) : cost.toLocaleString()} Wave Cash to forge a Custom Durag!`);
+        showToast(`❌ Need $${cost.toLocaleString()} Wave Cash to request a Custom Durag!`);
         return;
       }
 
       state.cash -= cost;
-      const newId = "custom_" + Date.now();
-      const customObj = {
-        id: newId,
-        name: dName,
-        rarity: "Mythic",
-        weight: 0,
-        odds: "CUSTOM FORGED",
-        sellValue: Math.floor(cost * 0.25),
-        color: mainCol,
-        accent: accCol,
-        pattern: "waves",
-        isMythic: true,
-        unrollable: true
-      };
-
-      if (!state.customDurags) state.customDurags = [];
-      state.customDurags.push(customObj);
-      GAME_CONFIG.durags.push(customObj);
-
-      state.inventory[newId] = 1;
-      state.equippedId = newId;
-
-      document.getElementById("custom-durag-name").value = "";
-      displayDurag(customObj);
       saveGame();
       updateUI();
-      playTone(780, "triangle", 0.35, 0.25);
-      showToast(`🎨 FORGED & EQUIPPED "${dName}"!`);
+
+      await db.from("custom_durag_requests").insert([{
+        username: buyer,
+        durag_name: dName,
+        main_color: mainCol,
+        accent_color: accCol,
+        cost: cost,
+        status: "pending"
+      }]);
+
+      document.getElementById("custom-durag-name").value = "";
+      playTone(660, "triangle", 0.25, 0.2);
+      showToast(`⏳ Submitted "${dName}" for Owner Approval! It will auto-equip once approved!`);
     }
+
+    async function syncApprovedCustomDurags() {
+      const buyer = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username);
+      if (!db || !buyer) return;
+
+      const { data } = await db
+        .from("custom_durag_requests")
+        .select("*")
+        .eq("username", buyer)
+        .in("status", ["approved", "rejected"]);
+
+      if (!data || data.length === 0) return;
+
+      for (const req of data) {
+        if (req.status === "approved") {
+          const newId = "custom_" + req.id;
+          const customObj = {
+            id: newId,
+            name: req.durag_name,
+            rarity: "Mythic",
+            weight: 0,
+            odds: "CUSTOM APPROVED",
+            sellValue: Math.floor(Number(req.cost || 50000000) * 0.25),
+            color: req.main_color,
+            accent: req.accent_color,
+            pattern: "waves",
+            isMythic: true,
+            unrollable: true
+          };
+          if (!state.customDurags) state.customDurags = [];
+          if (!state.customDurags.some(d => d.id === newId)) state.customDurags.push(customObj);
+          if (!GAME_CONFIG.durags.some(d => d.id === newId)) GAME_CONFIG.durags.push(customObj);
+
+          state.inventory[newId] = 1;
+          state.equippedId = newId;
+          displayDurag(customObj);
+          playTone(880, "triangle", 0.35, 0.25);
+          showToast(`✅ APPROVED! Your Custom Durag "${req.durag_name}" has been delivered!`);
+          await db.from("custom_durag_requests").update({ status: "delivered" }).eq("id", req.id);
+        } else if (req.status === "rejected") {
+          state.cash += Number(req.cost || 50000000);
+          showToast(`❌ Custom Durag "${req.durag_name}" was rejected — $${Number(req.cost).toLocaleString()} Wave Cash refunded!`);
+          await db.from("custom_durag_requests").update({ status: "refunded" }).eq("id", req.id);
+        }
+      }
+      saveGame();
+      updateUI();
+    }
+
+    async function loadAdminCustomRequests() {
+      const listEl = document.getElementById("admin-custom-requests-list");
+      if (!db || !listEl) return;
+      listEl.innerHTML = "Loading pending requests...";
+
+      const { data } = await db
+        .from("custom_durag_requests")
+        .select("*")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = "✅ No pending custom durag requests right now.";
+        return;
+      }
+
+      listEl.innerHTML = data.map(req => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#141824;border:1px solid #252b3d;padding:6px 8px;border-radius:8px;margin-bottom:6px;">
+          <div>
+            <div style="color:#fff;font-weight:800;">${req.durag_name} <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${req.main_color};border:1px solid #fff;"></span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${req.accent_color};border:1px solid #fff;margin-left:2px;"></span></div>
+            <div style="color:#94a3b8;font-size:0.7rem;">By: <strong>${req.username}</strong></div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button onclick="decideCustomRequest(${req.id}, 'approved')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-weight:800;cursor:pointer;">✅</button>
+            <button onclick="decideCustomRequest(${req.id}, 'rejected')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-weight:800;cursor:pointer;">❌</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function decideCustomRequest(reqId, decision) {
+      if (!db) return;
+      await db.from("custom_durag_requests").update({ status: decision }).eq("id", reqId);
+      showToast(decision === "approved" ? "✅ Custom durag approved & queued for delivery!" : "❌ Request rejected & queued for refund!");
+      loadAdminCustomRequests();
+    }
+
+    setTimeout(syncApprovedCustomDurags, 2500);
+    setInterval(syncApprovedCustomDurags, 8000);
 
 
   </script>
