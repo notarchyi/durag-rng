@@ -847,8 +847,20 @@
             <div id="admin-custom-requests-list" style="font-size:0.76rem;color:#94a3b8;max-height:170px;overflow-y:auto;">
               Click Refresh to check pending durag requests...
             </div>
+                    <div style="margin-top:12px;background:#0f131f;border:1px solid #ef4444;border-radius:10px;padding:10px;width:100%;">
+            <div style="font-size:0.8rem;font-weight:900;color:#f87171;margin-bottom:6px;">🔨 Owner Ban / Unban System</div>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input type="text" id="admin-ban-username" placeholder="Username to ban/unban..."
+                     style="flex:1;background:#141824;border:1px solid #334155;color:#fff;padding:7px 9px;border-radius:8px;font-size:0.78rem;" />
+              <input type="text" id="admin-ban-reason" placeholder="Reason (optional)"
+                     style="flex:1;background:#141824;border:1px solid #334155;color:#fff;padding:7px 9px;border-radius:8px;font-size:0.78rem;" />
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button onclick="adminBanPlayer()" style="flex:1;background:#dc2626;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:900;font-size:0.76rem;cursor:pointer;">🔨 Ban Player</button>
+              <button onclick="adminUnbanPlayer()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:900;font-size:0.76rem;cursor:pointer;">✅ Unban Player</button>
+            </div>
           </div>
-        </div>
+
       </div>
 
       <!-- Generate Gift Code for Players -->
@@ -2965,6 +2977,85 @@ try {
 
     setTimeout(loadBarbershopChat, 1200);
     setInterval(loadBarbershopChat, 2500);
+    // =========================================================================
+    // 🔨 OWNER BAN / UNBAN SYSTEM
+    // =========================================================================
+    async function adminBanPlayer() {
+      if (!db) return;
+      const target = document.getElementById("admin-ban-username").value.trim();
+      const reason = document.getElementById("admin-ban-reason").value.trim() || "Banned by Owner";
+      if (!target) {
+        showToast("❌ Enter a username to ban!");
+        return;
+      }
+      if (target.toLowerCase() === "archyi" || target.toLowerCase() === "notarchyi") {
+        showToast("⚠️ Cannot ban the Owner account!");
+        return;
+      }
+
+      await db.from("banned_players").upsert([{
+        username: target.toLowerCase(),
+        reason: reason
+      }]);
+
+      document.getElementById("admin-ban-username").value = "";
+      document.getElementById("admin-ban-reason").value = "";
+      showToast(`🔨 Banned "${target}" (${reason})`);
+    }
+
+    async function adminUnbanPlayer() {
+      if (!db) return;
+      const target = document.getElementById("admin-ban-username").value.trim();
+      if (!target) {
+        showToast("❌ Enter a username to unban!");
+        return;
+      }
+
+      await db.from("banned_players").delete().eq("username", target.toLowerCase());
+      document.getElementById("admin-ban-username").value = "";
+      document.getElementById("admin-ban-reason").value = "";
+      showToast(`✅ Unbanned "${target}"!`);
+    }
+
+    async function checkIfPlayerBanned() {
+      const user = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username);
+      if (!db || !user) return;
+      if (user.toLowerCase() === "archyi" || user.toLowerCase() === "notarchyi" || window.isOwnerUnlocked) return;
+
+      const { data } = await db
+        .from("banned_players")
+        .select("*")
+        .eq("username", user.toLowerCase())
+        .maybeSingle();
+
+      if (data) {
+        if (typeof isAutoSpinning !== "undefined") isAutoSpinning = false;
+        let overlay = document.getElementById("player-banned-overlay");
+        if (!overlay) {
+          overlay = document.createElement("div");
+          overlay.id = "player-banned-overlay";
+          overlay.style.cssText = "position:fixed;inset:0;background:rgba(5,7,13,0.97);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;";
+          document.body.appendChild(overlay);
+        }
+        overlay.innerHTML = `
+          <div style="background:#141824;border:2px solid #ef4444;border-radius:18px;padding:28px;max-width:420px;box-shadow:0 0 40px rgba(239,68,68,0.4);">
+            <div style="font-size:2.5rem;margin-bottom:8px;">🔨</div>
+            <h2 style="color:#f87171;margin:0 0 8px;">ACCOUNT BANNED</h2>
+            <p style="color:#cbd5e1;font-size:0.9rem;margin-bottom:12px;">
+              Username: <strong>${user}</strong><br/>
+              Reason: <span style="color:#fde047;">${data.reason}</span>
+            </p>
+            <p style="color:#64748b;font-size:0.78rem;">Contact the game owner if you believe this was a mistake.</p>
+          </div>
+        `;
+      } else {
+        const existing = document.getElementById("player-banned-overlay");
+        if (existing) existing.remove();
+      }
+    }
+
+    setTimeout(checkIfPlayerBanned, 1500);
+    setInterval(checkIfPlayerBanned, 4000);
 
   </script>
 </body>
