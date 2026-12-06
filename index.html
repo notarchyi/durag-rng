@@ -1146,11 +1146,16 @@
     // =========================================================================
     let isSpinning = false;
     let autoSpinInterval = null;
+    let waveCheckReady = false;
+    let waveBoostMult = 1;
+    let waveBoostSpins = 0;
+    let waveStrokes = 0;
+    let lastStrokeTime = 0;
 
     function getLuckMultiplier() {
-   const base = 1 + (state.upgrades.pomade - 1) * 0.25;
-   return waveBoostSpins > 0 ? base * waveBoostMult : base;
- }
+      const base = 1 + (state.luckLevel - 1) * 0.25;
+      return waveBoostSpins > 0 ? base * waveBoostMult : base;
+    }
 
 
     function getSpinDuration() {
@@ -2001,11 +2006,6 @@
     // =========================================================================
     // 🪥 360 WAVE CHECK BRUSH MINI-GAME
     // =========================================================================
-    let waveCheckReady = false;
-    let waveBoostMult = 1;
-    let waveBoostSpins = 0;
-    let waveStrokes = 0;
-    let lastStrokeTime = 0;
 
     function updateWaveBoostUI() {
       const badge = document.getElementById("wave-boost-badge");
