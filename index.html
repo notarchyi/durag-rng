@@ -558,6 +558,11 @@
     @keyframes fall {
       to { transform: translateY(105vh) rotate(360deg); }
     }
+     /* Crown Compression Mastery Auras */
+ .mastery-1 #durag-viewport { box-shadow: 0 0 22px rgba(56, 189, 248, 0.35); border-color: #38bdf8; }
+ .mastery-2 #durag-viewport { box-shadow: 0 0 32px rgba(168, 85, 247, 0.55); border-color: #c084fc; }
+ .mastery-3 #durag-viewport { box-shadow: 0 0 45px rgba(250, 204, 21, 0.75); border-color: #fde047; animation: pulseMythic 1.4s infinite alternate; }
+
   </style>
 </head>
 <body>
@@ -613,6 +618,15 @@
         <div class="pull-name" id="pull-name">Spin for your first Durag</div>
         <div class="pull-odds" id="pull-odds">Every color available — Orange is Mythic Rare</div>
       </div>
+        <div id="mastery-box" style="margin-top:8px;background:#10141f;border:1px solid #252b3d;border-radius:10px;padding:7px 12px;width:100%;max-width:290px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:800;margin-bottom:4px;">
+            <span id="mastery-tier-label" style="color:#94a3b8;">🌊 Fresh (Lv.0)</span>
+            <span id="mastery-xp-label" style="color:#38bdf8;">0 / 25 Spins</span>
+          </div>
+          <div style="width:100%;height:6px;background:#1e293b;border-radius:999px;overflow:hidden;">
+            <div id="mastery-bar-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#facc15);transition:width 0.2s;"></div>
+          </div>
+        </div>
 
       <div class="controls">
         <div class="btn-row">
@@ -1169,16 +1183,21 @@
     let lastStrokeTime = 0;
     let santaBoostEnd = 0;
 
-    function getLuckMultiplier() {
-      let mult = 1 + (state.luckLevel - 1) * 0.25;
-      if (waveBoostSpins > 0) mult *= waveBoostMult;
-      if (Date.now() < santaBoostEnd) mult *= 2;
-      return mult;
+       function getMasteryInfo(duragId) {
+      if (!state.mastery) state.mastery = {};
+      const xp = state.mastery[duragId] || 0;
+      if (xp >= 250) return { level: 3, title: "👑 MAX CROWN (+50% Luck)", next: 250, bonus: 1.50, color: "#fde047" };
+      if (xp >= 100) return { level: 2, title: "🌀 360 Spinning (+25% Luck)", next: 250, bonus: 1.25, color: "#c084fc" };
+      if (xp >= 25)  return { level: 1, title: "🌊 Rippling (+10% Luck)", next: 100, bonus: 1.10, color: "#38bdf8" };
+      return { level: 0, title: "🧢 Fresh (Base)", next: 25, bonus: 1.00, color: "#94a3b8" };
     }
 
     function getLuckMultiplier() {
-      const base = 1 + (state.luckLevel - 1) * 0.25;
-      return waveBoostSpins > 0 ? base * waveBoostMult : base;
+      let mult = 1 + (state.luckLevel - 1) * 0.25;
+      mult *= getMasteryInfo(state.equippedId).bonus;
+      if (waveBoostSpins > 0) mult *= waveBoostMult;
+      if (Date.now() < santaBoostEnd) mult *= 2;
+      return mult;
     }
 
 
@@ -1252,6 +1271,16 @@
 
         const { durag, chancePct } = rollDurag();
         state.spins += 1;
+           if (!state.mastery) state.mastery = {};
+   const prevTier = getMasteryInfo(state.equippedId).level;
+   state.mastery[state.equippedId] = (state.mastery[state.equippedId] || 0) + 1;
+   const newInfo = getMasteryInfo(state.equippedId);
+   if (newInfo.level > prevTier) {
+     playMythicFanfare();
+     showToast(`👑 CROWN EVOLUTION! Your durag reached ${newInfo.title}!`);
+   }
+   updateMasteryUI();
+
            if (waveBoostSpins > 0) {
      waveBoostSpins -= 1;
      updateWaveBoostUI();
@@ -2224,6 +2253,35 @@
     // Check for new global pulls every 4 seconds
     setTimeout(fetchLatestGlobalPull, 1500);
     setInterval(fetchLatestGlobalPull, 4000);
+    // =========================================================================
+    // 👑 CROWN COMPRESSION (DURAG MASTERY & EVOLUTION)
+    // =========================================================================
+    function updateMasteryUI() {
+      if (!state.mastery) state.mastery = {};
+      const xp = state.mastery[state.equippedId] || 0;
+      const info = getMasteryInfo(state.equippedId);
+
+      const tierEl = document.getElementById("mastery-tier-label");
+      const xpEl = document.getElementById("mastery-xp-label");
+      const fillEl = document.getElementById("mastery-bar-fill");
+
+      if (tierEl) {
+        tierEl.textContent = info.title;
+        tierEl.style.color = info.color;
+      }
+      if (xpEl) {
+        xpEl.textContent = info.level === 3 ? `${xp} Spins (MAXED)` : `${xp} / ${info.next} Spins`;
+      }
+      if (fillEl) {
+        const pct = info.level === 3 ? 100 : Math.min(100, Math.round((xp / info.next) * 100));
+        fillEl.style.width = pct + "%";
+      }
+
+      document.body.classList.remove("mastery-1", "mastery-2", "mastery-3");
+      if (info.level > 0) document.body.classList.add("mastery-" + info.level);
+    }
+
+    updateMasteryUI();
 
   </script>
 </body>
