@@ -1622,13 +1622,6 @@ try {
         </div>
       `;
     }
-        lastPullOddsText = `1 in ${oneIn.toLocaleString()} (${chancePct.toFixed(2)}%)`;
-        oddsEl.textContent = `Drop Odds: ~${lastPullOddsText}`;
-      } else {
-        oddsEl.textContent = `Currently Equipped • Sells for $${durag.sellValue}`;
-      }
-    }
-
     function sellDurag(id) {
       const durag = GAME_CONFIG.durags.find(d => d.id === id);
       if (!durag) return;
