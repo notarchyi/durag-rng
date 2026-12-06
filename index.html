@@ -584,6 +584,36 @@
       <!-- Live Global Pull Ticker -->
     <!-- Server-Wide Luck Rain Live Event Banner -->
   <div id="luck-rain-banner"
+      <!-- Live Global Barbershop Chat -->
+  <div id="barbershop-chat-box" style="width:100%;max-width:1100px;background:#141824;border:1px solid #252b3d;border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-weight:900;font-size:0.9rem;color:#38bdf8;">💬 Live Barbershop Chat</span>
+        <span style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid #0284c7;padding:1px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;">LIVE</span>
+      </div>
+      <button onclick="toggleBarbershopChat()" id="btn-toggle-chat"
+              style="background:#1e293b;color:#cbd5e1;border:none;border-radius:8px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">
+        Hide Chat
+      </button>
+    </div>
+
+    <div id="barbershop-chat-body">
+      <div id="barbershop-chat-messages"
+           style="height:145px;overflow-y:auto;background:#0f131f;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;font-size:0.8rem;">
+        <div style="color:#64748b;font-style:italic;">Loading Barbershop Chat...</div>
+      </div>
+
+      <form onsubmit="sendBarbershopChat(event)" style="display:flex;gap:8px;">
+        <input type="text" id="barbershop-chat-input" maxlength="160" placeholder="Say something in the barbershop... (Cloud Account required)"
+               style="flex:1;background:#0f131f;border:1px solid #334155;color:#fff;padding:9px 12px;border-radius:10px;font-size:0.82rem;outline:none;" />
+        <button type="submit"
+                style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:900;cursor:pointer;white-space:nowrap;">
+          Send 💬
+        </button>
+      </form>
+    </div>
+  </div>
+
        style="display:none;width:100%;max-width:1100px;background:linear-gradient(90deg,#7e22ce,#ec4899,#eab308);color:#fff;border:2px solid #fde047;border-radius:12px;padding:10px 16px;margin-bottom:12px;text-align:center;font-weight:900;font-size:0.95rem;letter-spacing:0.6px;box-shadow:0 0 28px rgba(236,72,153,0.65);animation:pulseMythic 1s infinite alternate;">
     ⚡ OWNER LIVE EVENT: 10X SERVER-WIDE LUCK RAIN ACTIVE! (<span id="luck-rain-timer">5:00</span> left) ⚡
   </div>
@@ -2646,6 +2676,112 @@ try {
     setTimeout(syncApprovedCustomDurags, 2500);
     setInterval(syncApprovedCustomDurags, 8000);
 
+    // =========================================================================
+    // 💬 LIVE GLOBAL BARBERSHOP CHAT
+    // =========================================================================
+    let lastChatSentAt = 0;
+    let lastChatMsgId = 0;
+
+    function toggleBarbershopChat() {
+      const body = document.getElementById("barbershop-chat-body");
+      const btn = document.getElementById("btn-toggle-chat");
+      if (!body || !btn) return;
+      const hidden = body.style.display === "none";
+      body.style.display = hidden ? "block" : "none";
+      btn.textContent = hidden ? "Hide Chat" : "Show Chat";
+    }
+
+    function escapeChatHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadBarbershopChat() {
+      const box = document.getElementById("barbershop-chat-messages");
+      if (!db || !box) return;
+
+      const { data } = await db
+        .from("global_chat")
+        .select("*")
+        .order("id", { ascending: false })
+        .limit(35);
+
+      if (!data) return;
+      const ordered = data.reverse();
+      const newestId = ordered.length ? ordered[ordered.length - 1].id : 0;
+      if (newestId === lastChatMsgId && ordered.length > 0) return;
+
+      const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+      lastChatMsgId = newestId;
+
+      if (ordered.length === 0) {
+        box.innerHTML = `<div style="color:#64748b;font-style:italic;">No messages yet — be the first to speak in the barbershop!</div>`;
+        return;
+      }
+
+      box.innerHTML = ordered.map(m => {
+        const ownerTag = m.is_owner
+          ? `<span style="background:linear-gradient(90deg,#facc15,#f97316);color:#000;padding:1px 6px;border-radius:6px;font-size:0.66rem;font-weight:900;margin-right:4px;">👑 OWNER</span>`
+          : "";
+        const duragTag = `<span style="background:#1e293b;color:#c084fc;border:1px solid #334155;padding:1px 6px;border-radius:6px;font-size:0.66rem;font-weight:700;margin-left:4px;">${escapeChatHtml(m.equipped_durag || "Silky")}</span>`;
+        const nameColor = m.is_owner ? "#fde047" : "#38bdf8";
+        return `
+          <div style="line-height:1.35;word-break:break-word;">
+            ${ownerTag}<strong style="color:${nameColor};">${escapeChatHtml(m.username)}</strong>${duragTag}:
+            <span style="color:#e2e8f0;margin-left:4px;">${escapeChatHtml(m.message)}</span>
+          </div>
+        `;
+      }).join("");
+
+      if (wasAtBottom || newestId > 0) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    async function sendBarbershopChat(e) {
+      if (e) e.preventDefault();
+      const sender = (typeof currentUsername !== "undefined" && currentUsername) || (state && state.username);
+      if (!sender) {
+        showToast("⚠️ Sign In or Create a Cloud Account to chat!");
+        if (typeof openAuthModal === "function") openAuthModal();
+        return;
+      }
+      if (!db) {
+        showToast("⚠️ Cloud database still connecting!");
+        return;
+      }
+
+      const input = document.getElementById("barbershop-chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (Date.now() - lastChatSentAt < 2000) {
+        showToast("⏳ Slow down! Wait 2 seconds between chat messages.");
+        return;
+      }
+
+      lastChatSentAt = Date.now();
+      input.value = "";
+
+      const equippedObj = GAME_CONFIG.durags.find(d => d.id === state.equippedId);
+      const equippedName = equippedObj ? equippedObj.name : "Classic Black Silky";
+      const isOwner = sender.toLowerCase() === "archyi" || sender.toLowerCase() === "notarchyi" || Boolean(window.isOwnerUnlocked);
+
+      await db.from("global_chat").insert([{
+        username: sender,
+        equipped_durag: equippedName,
+        is_owner: isOwner,
+        message: text.slice(0, 160)
+      }]);
+
+      loadBarbershopChat();
+    }
+
+    setTimeout(loadBarbershopChat, 1200);
+    setInterval(loadBarbershopChat, 2500);
 
   </script>
 </body>
