@@ -702,6 +702,7 @@
             <div style="display:flex;gap:6px;">
               <button class="btn-sm btn-craft ready" id="lb-mode-spins" onclick="loadLeaderboard('spins')">🎲 Most Spins</button>
               <button class="btn-sm btn-equip" id="lb-mode-rare" onclick="loadLeaderboard('rare')">👑 Rarest Durag</button>
+             <button class="btn-sm btn-equip" id="lb-mode-cash" onclick="loadLeaderboard('cash')">💰 Richest Cash</button>
             </div>
             <button class="btn-sm btn-auto" onclick="loadLeaderboard(currentLbMode)">🔄 Refresh</button>
           </div>
@@ -1867,12 +1868,13 @@
       return 0;
     }
 
-    async function loadLeaderboard(mode = "spins") {
+       async function loadLeaderboard(mode = "spins") {
       currentLbMode = mode;
       const listEl = document.getElementById("leaderboard-list");
 
       document.getElementById("lb-mode-spins").className = mode === "spins" ? "btn-sm btn-craft ready" : "btn-sm btn-equip";
       document.getElementById("lb-mode-rare").className = mode === "rare" ? "btn-sm btn-craft ready" : "btn-sm btn-equip";
+      document.getElementById("lb-mode-cash").className = mode === "cash" ? "btn-sm btn-craft ready" : "btn-sm btn-equip";
 
       if (!db) {
         listEl.innerHTML = `<p style="color:#f87171;font-size:0.85rem;">⚠️ Cloud database still connecting—click Refresh in 2 seconds.</p>`;
@@ -1895,6 +1897,7 @@
           return {
             username: row.username,
             spins: s.spins || 0,
+            cash: s.cash || 0,
             rarestIdx,
             rarestDurag: GAME_CONFIG.durags[rarestIdx] || GAME_CONFIG.durags[0]
           };
@@ -1902,6 +1905,8 @@
 
       if (mode === "spins") {
         players.sort((a, b) => b.spins - a.spins);
+      } else if (mode === "cash") {
+        players.sort((a, b) => b.cash - a.cash || b.spins - a.spins);
       } else {
         players.sort((a, b) => b.rarestIdx - a.rarestIdx || b.spins - a.spins);
       }
@@ -1915,9 +1920,15 @@
       listEl.innerHTML = top10.map((p, idx) => {
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
         const rarityColor = RARITY_COLORS[p.rarestDurag.rarity] || "#94a3b8";
-        const rightStat = mode === "spins"
-          ? `<span style="font-weight:800;color:#ffb380;">${p.spins.toLocaleString()} Spins</span>`
-          : `<span style="font-weight:800;color:${rarityColor};">${p.rarestDurag.name}</span>`;
+
+        let rightStat = "";
+        if (mode === "spins") {
+          rightStat = `<span style="font-weight:800;color:#ffb380;">${p.spins.toLocaleString()} Spins</span>`;
+        } else if (mode === "cash") {
+          rightStat = `<span style="font-weight:800;color:#4ade80;">$${p.cash.toLocaleString()}</span>`;
+        } else {
+          rightStat = `<span style="font-weight:800;color:${rarityColor};">${p.rarestDurag.name}</span>`;
+        }
 
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;background:#191e2d;border:1px solid var(--panel-border);padding:10px 14px;border-radius:10px;">
@@ -1925,7 +1936,7 @@
               <span style="font-weight:900;min-width:28px;">${medal}</span>
               <div>
                 <div style="font-weight:800;color:#fff;font-size:0.92rem;">${p.username}</div>
-                <div style="font-size:0.74rem;color:var(--text-muted);">Best: ${p.rarestDurag.name} • ${p.spins.toLocaleString()} spins</div>
+                <div style="font-size:0.74rem;color:var(--text-muted);">Best: ${p.rarestDurag.name} • $${p.cash.toLocaleString()}</div>
               </div>
             </div>
             <div>${rightStat}</div>
@@ -1933,6 +1944,7 @@
         `;
       }).join("");
     }
+
 
     // =========================================================================
     // 🤝 DIRECT PLAYER-TO-PLAYER DURAG SENDING (CLOUD TRADE)
